@@ -1,0 +1,19 @@
+ALTER TABLE ordenes ADD COLUMN check_in TIMESTAMP WITH TIME ZONE;
+ALTER TABLE ordenes ADD COLUMN ubicacion_check_in VARCHAR(240);
+ALTER TABLE ordenes ADD COLUMN check_out TIMESTAMP WITH TIME ZONE;
+ALTER TABLE ordenes ADD COLUMN diagnostico VARCHAR(2000);
+ALTER TABLE ordenes ADD COLUMN actividad VARCHAR(2000);
+ALTER TABLE ordenes ADD COLUMN materiales VARCHAR(2000);
+ALTER TABLE ordenes ADD COLUMN observacion_cliente VARCHAR(2000);
+ALTER TABLE ordenes ADD COLUMN respuesta_tecnico VARCHAR(2000);
+ALTER TABLE ordenes ADD COLUMN fecha_conformidad TIMESTAMP WITH TIME ZONE;
+ALTER TABLE ordenes ADD COLUMN foto_evidencia VARCHAR(2000);
+
+CREATE TABLE ordenes_fotos (
+    id UUID PRIMARY KEY,
+    orden_id UUID NOT NULL REFERENCES ordenes(id) ON DELETE CASCADE,
+    url VARCHAR(500) NOT NULL,
+    creado_en TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX ordenes_fotos_orden ON ordenes_fotos(orden_id);

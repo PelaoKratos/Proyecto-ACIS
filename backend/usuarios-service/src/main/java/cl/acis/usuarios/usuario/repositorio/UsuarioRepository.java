@@ -25,6 +25,13 @@ public class UsuarioRepository {
     public void bloquearAdministracion() { jdbc.queryForObject("SELECT id FROM control_administracion WHERE id = 1 FOR UPDATE", Integer.class); }
     public long administradoresActivos() { return jdbc.queryForObject("SELECT count(*) FROM usuarios WHERE rol = 'ADMINISTRADOR' AND activo = true", Long.class); }
     public long total() { return jdbc.queryForObject("SELECT count(*) FROM usuarios", Long.class); }
+    public long totalDirectorio(Rol rol) {
+        return jdbc.queryForObject("SELECT count(*) FROM usuarios WHERE activo=true AND rol=?", Long.class, rol.name());
+    }
+    public List<Usuario> directorio(Rol rol, int pagina, int tamano) {
+        return jdbc.query("SELECT * FROM usuarios WHERE activo=true AND rol=? ORDER BY nombre,id LIMIT ? OFFSET ?",
+            MAPA, rol.name(), tamano, (long) pagina * tamano);
+    }
     public List<Usuario> listar(int pagina, int tamano) {
         return jdbc.query("SELECT * FROM usuarios ORDER BY correo, id LIMIT ? OFFSET ?", MAPA, tamano, (long) pagina * tamano);
     }

@@ -9,6 +9,9 @@ spring:
     password: ${ACIS_OPERACIONES_DB_PASSWORD:}
   flyway:
     enabled: true
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
   sql:
     init:
       mode: never
@@ -25,3 +28,6 @@ management:
       group:
         readiness:
           include: readinessState,db
+acis:
+  usuarios:
+    url: ${ACIS_USUARIOS_API_URL:http://localhost:8081}

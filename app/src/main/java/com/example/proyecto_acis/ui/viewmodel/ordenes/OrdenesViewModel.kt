@@ -1,6 +1,5 @@
-package com.example.proyecto_acis.ui.viewmodel
+package com.example.proyecto_acis.ui.viewmodel.ordenes
 
-import android.app.Application
 import android.net.Uri
 import com.example.proyecto_acis.data.local.ImagenNoValida
 import com.example.proyecto_acis.ui.state.EstadoPreferencias
@@ -8,10 +7,11 @@ import java.io.IOException
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.proyecto_acis.AcisApplication
 import com.example.proyecto_acis.data.repository.OrdenesRepository
+import com.example.proyecto_acis.data.preferences.PreferenciasRepository
+import com.example.proyecto_acis.session.SesionDemo
 import com.example.proyecto_acis.domain.model.Catastro
 import com.example.proyecto_acis.domain.model.EstadoOt
 import com.example.proyecto_acis.domain.model.EventoOt
@@ -39,18 +39,21 @@ import com.example.proyecto_acis.ui.state.FormularioDetalle
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import com.example.proyecto_acis.ui.viewmodel.OperacionesPantalla
 
 enum class FiltroOt { TODAS, SIN_ASIGNAR, EN_VISITA, OBSERVADAS }
 
-class OrdenesViewModel(application: Application) : AndroidViewModel(application) {
+class OrdenesViewModel(
+    private val repository: OrdenesRepository,
+    private val sesion: SesionDemo,
+    private val preferenciasRepository: PreferenciasRepository,
+    private val ejecutarEnSegundoPlano: (suspend () -> Unit) -> Unit,
+) : ViewModel() {
     private val acciones = OperacionesPantalla(viewModelScope)
     val operacion = acciones.estado
     fun ejecutar(accion: suspend () -> Unit) = acciones.ejecutar(accion)
     fun limpiarError() = acciones.limpiarError()
 
-    private val dependencias = application as com.example.proyecto_acis.AcisApplication
-    private val repository = dependencias.repository
-    private val sesion = dependencias.sesion
     val carga = repository.carga
     fun reintentarCarga() { viewModelScope.launch { repository.inicializar() } }
     val ordenes = repository.ordenes
@@ -97,7 +100,7 @@ class OrdenesViewModel(application: Application) : AndroidViewModel(application)
     init {
         viewModelScope.launch {
             try {
-                val datos = dependencias.preferencias.leer()
+                val datos = preferenciasRepository.leer()
                 if (datos.recordarPerfil && datos.perfil != null) {
                     sesion.perfil = datos.perfil
                     sesion.tecnico = datos.tecnico.takeIf { it in tecnicos } ?: OrdenesRepository.TECNICO_DEMO
@@ -113,7 +116,7 @@ class OrdenesViewModel(application: Application) : AndroidViewModel(application)
     }
 
     suspend fun recordarPerfil(activar: Boolean) {
-        val datos = dependencias.preferencias.recordar(activar, perfil, tecnicoActual)
+        val datos = preferenciasRepository.recordar(activar, perfil, tecnicoActual)
         _preferencias.value = EstadoPreferencias(datos, cargando = false)
     }
 
@@ -255,7 +258,7 @@ class OrdenesViewModel(application: Application) : AndroidViewModel(application)
     suspend fun seleccionarPerfil(nuevo: Perfil, tecnicoElegido: String = tecnicoActual) {
         val pendientes = if (perfil == Perfil.TECNICO) formulariosDetalle.filter { (id, datos) -> !autoguardar(id, datos) } else emptyMap()
         if (_preferencias.value.datos.recordarPerfil) {
-            val datos = dependencias.preferencias.actualizarAcceso(nuevo, tecnicoElegido)
+            val datos = preferenciasRepository.actualizarAcceso(nuevo, tecnicoElegido)
             _preferencias.value = EstadoPreferencias(datos, cargando = false)
         }
         sesion.perfil = nuevo
@@ -385,7 +388,7 @@ class OrdenesViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun autoguardarAlSalir(id: String, datos: FormularioDetalle) {
-        dependencias.tareas.launch { autoguardar(id, datos) }
+        ejecutarEnSegundoPlano { autoguardar(id, datos) }
     }
 
     // Listados y reportes

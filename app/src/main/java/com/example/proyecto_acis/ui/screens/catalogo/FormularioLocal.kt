@@ -19,7 +19,7 @@ import com.example.proyecto_acis.domain.validation.ValidadorCatastro
 import com.example.proyecto_acis.ui.components.AccionesCatastro
 import com.example.proyecto_acis.ui.components.CampoFormulario
 import com.example.proyecto_acis.ui.components.ErrorSeleccion
-import com.example.proyecto_acis.ui.viewmodel.CatastroViewModel
+import com.example.proyecto_acis.ui.viewmodel.catalogo.CatastroViewModel
 import kotlinx.coroutines.launch
 
 @Composable

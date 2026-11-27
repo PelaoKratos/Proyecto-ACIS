@@ -75,7 +75,7 @@ class BaseServicioTest {
 
     @Test
     void cadaServicioTieneSuPropiaMigracion() {
-        assertEquals(1, flyway.info().applied().length);
+        assertEquals(4, flyway.info().applied().length);
         assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'clientes'", Integer.class));
         assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'usuarios'", Integer.class));
         assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM clientes", Integer.class));

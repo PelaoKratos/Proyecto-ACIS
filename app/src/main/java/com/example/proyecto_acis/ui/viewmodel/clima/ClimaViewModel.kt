@@ -1,12 +1,11 @@
-package com.example.proyecto_acis.ui.viewmodel
+package com.example.proyecto_acis.ui.viewmodel.clima
 
-import android.app.Application
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.proyecto_acis.AcisApplication
+import com.example.proyecto_acis.data.repository.ClimaRepository
 import com.example.proyecto_acis.domain.service.ReglasClima
 import com.example.proyecto_acis.domain.service.ResultadoClima
 import com.example.proyecto_acis.domain.service.SolicitudClima
@@ -14,8 +13,7 @@ import kotlinx.coroutines.launch
 
 data class EstadoClima(val cargando: Boolean = false, val resultado: ResultadoClima? = null)
 
-class ClimaViewModel(application: Application) : AndroidViewModel(application) {
-    private val repository = (application as AcisApplication).clima
+class ClimaViewModel(private val repository: ClimaRepository) : ViewModel() {
     private val _estados = MutableStateFlow<Map<SolicitudClima, EstadoClima>>(emptyMap())
     val estados = _estados.asStateFlow()
     fun consultar(solicitud: SolicitudClima, forzar: Boolean = false) {

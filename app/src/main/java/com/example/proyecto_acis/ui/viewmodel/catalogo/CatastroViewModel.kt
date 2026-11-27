@@ -1,9 +1,9 @@
-package com.example.proyecto_acis.ui.viewmodel
+package com.example.proyecto_acis.ui.viewmodel.catalogo
 
-import android.app.Application
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.AndroidViewModel
-import com.example.proyecto_acis.AcisApplication
+import androidx.lifecycle.ViewModel
+import com.example.proyecto_acis.data.repository.OrdenesRepository
+import com.example.proyecto_acis.session.SesionDemo
 import com.example.proyecto_acis.domain.model.Perfil
 import com.example.proyecto_acis.domain.validation.DatosCliente
 import com.example.proyecto_acis.domain.validation.DatosEquipo
@@ -21,16 +21,18 @@ import com.example.proyecto_acis.ui.state.EstadoLocal
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import com.example.proyecto_acis.ui.viewmodel.OperacionesPantalla
 
-class CatastroViewModel(application: Application) : AndroidViewModel(application) {
+class CatastroViewModel(
+    private val repository: OrdenesRepository,
+    private val sesion: SesionDemo,
+) : ViewModel() {
     private val acciones = OperacionesPantalla(viewModelScope)
     val operacion = acciones.estado
     fun ejecutar(accion: suspend () -> Unit) = acciones.ejecutar(accion)
     fun limpiarError() = acciones.limpiarError()
 
-    private val dependencias = application as AcisApplication
-    private val repository = dependencias.repository
-    private val perfil get() = dependencias.sesion.perfil
+    private val perfil get() = sesion.perfil
     val catastro = repository.catastro
     private val ordenes = repository.ordenes
     private val _estado = MutableStateFlow(EstadoCatastro())

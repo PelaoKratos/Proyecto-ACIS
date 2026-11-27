@@ -107,3 +107,65 @@ Los paquetes de usuarios separan autenticacion, usuario, seguridad, notificacion
 Pasaron 50 pruebas automatizadas del backend, incluidas expiración, concurrencia y revocación. También se inició el JAR con PostgreSQL real y se comprobó la entrega SMTP en Mailpit, cambio de rol, invalidación de sesiones, cambio de contraseña y rechazo al reutilizar el código. Se eliminaron solo las cuentas de comprobación y sus dependencias; el servicio usado en la prueba quedó detenido. PostgreSQL y Mailpit siguen disponibles en Docker para desarrollo.
 
 La etapa 2 aún no está completa: faltan las pantallas Android de cuentas y administración, almacenamiento de sesión y separación de datos locales por cuenta. Operaciones todavía no autoriza sesiones ni expone CRUD remoto. El envío de correo de producción y los reintentos SMTP también están pendientes. Android y la APK firmada 1.1.0 permanecen sin cambios. No se afirma cobertura del 80 % ni sincronización entre dispositivos.
+
+## Integración Android de cuentas del 18 de noviembre de 2026
+
+Se incorporan registro, login, solicitud de recuperación, restablecimiento, edición del nombre y cierre de sesión en Compose. El acceso real usa el rol confirmado por usuarios-service. ADMINISTRADOR dispone de listado paginado y edición de permisos; PLANIFICADOR, TECNICO y CLIENTE tienen un inicio identificado con su cuenta. Los privilegios siguen controlados por Spring Security en el servidor.
+
+Retrofit se organiza en data/remote/cuenta; la sesión y sus errores en data/repository/cuenta; el cifrado en data/local/cuenta; modelos y validaciones en domain; estado, ViewModel y pantallas en sus paquetes de cuenta. No se agregan nuevas bibliotecas de producción. Las pruebas de interfaz reutilizan MockWebServer.
+
+La app guarda tokens cifrados con Android Keystore y vuelve a consultar el perfil al restaurarlos. La renovación tiene un reintento y se serializa. Los formularios informan errores por campo, confirman claves y bloquean envíos mientras hay una operación. Se conserva el tema visual y se agrega permiso de red local para Android 17. HTTP local solo se permite en debug; release exige HTTPS.
+
+El contenido local anterior permanece en un acceso explícito de demostración, disponible fuera de la sesión real. No se asignan ni se muestran sus registros como propiedad de una nueva cuenta. La caché por UUID para operaciones se incorporará antes de descargar el primer CRUD; no existe todavía una importación de OT ni fotos.
+
+La compilación debug/release y las 119 pruebas JVM pasaron. En el emulador Android 17 pasaron cuatro pruebas de formularios, perfil, cierre y administración, dos del cifrado real y una conectada a Spring Boot y PostgreSQL. Esta última creó un cliente, inició sesión, restauró sus tokens desde una nueva instancia, editó el nombre y cerró la sesión. Las pruebas de UI usan respuestas controladas; esa distinción evita presentarlas como un recorrido remoto completo de OT.
+
+El siguiente avance es la etapa 3: autorización de operaciones y primer CRUD remoto, conectado con Android. El SMTP de producción, cobertura medida, sincronización de OT y fotos y paquete final EFT siguen pendientes. La guía de uso está en docs/cuentas-android.md; la APK anterior no se reemplaza.
+
+## Etapa 3 · primer CRUD remoto de clientes
+
+Operaciones verifica la sesión mediante HTTP con usuarios-service antes de permitir acciones. El CRUD de clientes está habilitado para ADMINISTRADOR y PLANIFICADOR; técnico y cliente no pueden acceder por la interfaz ni por la API. Las sesiones revocadas se rechazan y una caída de usuarios no concede permisos por defecto.
+
+Se implementan crear, listar con páginas, consultar, editar y eliminar, con validaciones de nombre y plazos, duplicados normalizados y control atómico de versión. Android conecta las cinco acciones con Retrofit. Room guarda páginas confirmadas en una base independiente, con particiones por cuenta y servidores. No se importan los registros de demostración ni se ejecutan escrituras sin conexión.
+
+El estado de los formularios vive en ViewModels ligados a la cuenta y se limpia al cerrar sesión o cambiar de identidad o rol. Un conflicto conserva el texto hasta que el usuario decida recargar. Una recarga fallida después de una escritura confirmada no reenvía esa escritura.
+
+Pasaron 69 pruebas del backend y 136 pruebas JVM Android. En el emulador se comprobaron dos recorridos de clientes, un CRUD contra los dos servicios y PostgreSQL y cuatro regresiones de cuentas. Los JAR reales conservaron un cliente al reiniciar operaciones y rechazaron sesiones sin permiso, revocadas o sin dependencia disponible. Solo se usaron cuentas y datos sintéticos, retirados después de comprobarlos.
+
+Quedan los siguientes bloques del catálogo y flujo remoto: locales, equipos, asociación del cliente con su cuenta y creación/asignación de OT. Después continúa la etapa 4 con visitas, informes, fotos y revisión. La medición del 80 % de cobertura, despliegue con HTTPS y entrega EFT siguen pendientes. Instrucciones en docs/clientes-remotos.md.
+
+## Cierre de etapa 3 · 25 de noviembre de 2026
+
+Los bloques pendientes de esta etapa quedaron implementados: CRUD de locales/equipos, directorio de cuentas activas, asociación de cliente comercial con cuenta CLIENTE, creación/edición/eliminación y asignación/reasignación de OT. La identidad del servidor filtra la consulta del técnico y del cliente. No se concede acceso por un usuario o rol enviado en el formulario.
+
+V2 de operaciones agrega relaciones e índices sin modificar migraciones anteriores. Se conservan los plazos y datos de servicio de cada OT. Las versiones y estados protegen cambios concurrentes y la planificación de órdenes iniciadas; las relaciones impiden borrados en cascada. El cliente ya vinculado con historial no se transfiere a otra cuenta. El bloqueo de su fila coordina asociación y creación de órdenes.
+
+Android conecta el recorrido desde Registros, con selectores de referencias, fechas y horas nativas, estados de carga, errores por campo y confirmaciones. El código mantiene sus paquetes de modelos, red, repositorio, estado, ViewModel y pantallas. ModelosOperaciones conserva y limpia el estado por cuenta/rol. La demostración local no se importa ni se mezcla con el catálogo remoto.
+
+Pasaron 92 pruebas del backend y 150 pruebas JVM Android. En el emulador pasaron ocho pruebas de interfaz/regresión y una contra los servicios y PostgreSQL reales. Se comprobó persistencia al reiniciar. La interacción con los diálogos nativos no se cuenta como aprobada: permanece un chequeo manual por el problema de foco de System UI/lanzador del emulador, documentado en docs/etapa-3-remota.md. Las pruebas y compilaciones no modificaron el celular conectado ni la APK archivada.
+
+Continúa la etapa 4: respuestas del técnico, visitas, informes, fotos, observaciones y aprobación remotas. La cola de sincronización sin conexión, cobertura medida, HTTPS de despliegue y entrega EFT siguen pendientes. No se confunde el cierre funcional de la planificación remota con la entrega final de todo el proyecto.
+
+## Etapa 4 · visita y revisión del informe
+
+La migración V3 guarda las horas de llegada y salida, la ubicación opcional, el informe y la revisión. El técnico asignado puede aceptar, rechazar o postergar, registrar la llegada, guardar un borrador y enviar el informe. El cliente vinculado revisa el informe enviado, observa o aprueba. Si hay una observación, el técnico debe responder para que la orden vuelva a revisión.
+
+Android muestra las acciones según el rol y el estado de la OT. Postergar exige una nueva fecha. La llegada permite usar Maps cuando se guardan coordenadas.
+
+La evidencia fotográfica remota se incorpora mediante V4: hasta seis JPEG/PNG por OT, guardadas en PostgreSQL. El técnico carga y retira fotos durante la visita con versión atómica; el cliente las consulta después del envío del informe. Android admite galería/cámara y conserva el texto del informe al cargar una foto. Detalles de acceso, límites y recorrido en [etapa 4 remota](etapa-4-remota.md).
+
+Continuación del 26/11/2026: 98 pruebas de backend, 152 JVM Android y cinco de interfaz de gestión aprobadas; compilaciones debug/release y de pruebas correctas. Se corrigió la pulsación de confirmación en el test del cliente y se verificaron los selectores nativos pendientes. Release prohíbe HTTP y debug lo permite para el entorno local. Los recorridos de interfaz usan respuestas controladas; V4 y el ciclo completo con PostgreSQL real y entre dispositivos aún necesitan su comprobación. El siguiente bloque de calidad es configurar y medir cobertura, completando pruebas hasta el mínimo requerido.
+
+La cola de sincronización sin conexión, cobertura medida, HTTPS de despliegue y entrega EFT siguen pendientes.
+
+## Etapa 5 · cobertura de lógica · 26 de noviembre de 2026
+
+Se configura JaCoCo 0.8.14 para Gradle/JDK 25 y se agregan informes HTML, XML y CSV. La suite completa tiene 170 pruebas JVM aprobadas. La verificación exige y supera el 80 % global de líneas en domain, ViewModels y repositorios: 1609 de 1920 líneas, **83,80 %**. Se conserva toda la lógica de esos paquetes, también sus clases sin cobertura; no se presenta el resultado como cobertura de toda la aplicación o del backend.
+
+Las nuevas pruebas recorren cuentas y operaciones remotas, catálogo local, errores y conflictos, permisos, cancelación, reintento y fotografías. Detectaron y permitieron corregir la identidad y los formularios que permanecían visibles después de cambiar de servidor. Debug y las pruebas Android compilan. La comprobación con PostgreSQL/dispositivos, sincronización sin conexión, despliegue HTTPS y entrega EFT firmada siguen pendientes. Detalle, métricas por grupo y límites en [cobertura de lógica](cobertura-logica.md).
+
+## Validación del ciclo en PostgreSQL · 26 de noviembre de 2026
+
+Los JAR reales completaron el ciclo de planificación, visita, fotografía, informe, observación, respuesta y aprobación en PostgreSQL 17.12, con 103 comprobaciones y 63 peticiones HTTP. Se aplicaron V1–V4 de operaciones en una base temporal, se comprobaron bytes y estado directamente en PostgreSQL y se conservaron texto, sesión, foto y cierre al reiniciar los servicios. Privacidad, permisos, conflictos, rollback, indisponibilidad de usuarios y revocación también quedaron comprobados.
+
+Se retiraron los procesos y las dos bases temporales, sin modificar datos de trabajo. Quedan el recorrido Android entre dispositivos, sincronización sin conexión, HTTPS y entrega EFT firmada. Script, informe y alcance en [validación PostgreSQL](validacion-postgresql.md).

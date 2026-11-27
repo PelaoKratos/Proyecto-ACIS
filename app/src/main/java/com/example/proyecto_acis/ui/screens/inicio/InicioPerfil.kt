@@ -25,9 +25,9 @@ import com.example.proyecto_acis.domain.service.ReglasClima
 import com.example.proyecto_acis.domain.service.TiempoVisita
 import com.example.proyecto_acis.ui.components.WeatherBanner
 import com.example.proyecto_acis.ui.theme.EstadoColors
-import com.example.proyecto_acis.ui.viewmodel.ClimaViewModel
-import com.example.proyecto_acis.ui.viewmodel.FiltroOt
-import com.example.proyecto_acis.ui.viewmodel.OrdenesViewModel
+import com.example.proyecto_acis.ui.viewmodel.clima.ClimaViewModel
+import com.example.proyecto_acis.ui.viewmodel.ordenes.FiltroOt
+import com.example.proyecto_acis.ui.viewmodel.ordenes.OrdenesViewModel
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale

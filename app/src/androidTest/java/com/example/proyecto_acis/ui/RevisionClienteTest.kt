@@ -12,8 +12,8 @@ import com.example.proyecto_acis.AcisApplication
 import com.example.proyecto_acis.domain.model.*
 import com.example.proyecto_acis.ui.screens.ordenes.DetalleOrden
 import com.example.proyecto_acis.ui.theme.ProyectoACISTheme
-import com.example.proyecto_acis.ui.viewmodel.ClimaViewModel
-import com.example.proyecto_acis.ui.viewmodel.OrdenesViewModel
+import com.example.proyecto_acis.ui.viewmodel.clima.ClimaViewModel
+import com.example.proyecto_acis.ui.viewmodel.ordenes.OrdenesViewModel
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.*
@@ -31,8 +31,8 @@ class RevisionClienteTest {
     @Test fun clienteObservaTecnicoRespondeYClienteApruebaDesdeLaPantalla() {
         val app = ApplicationProvider.getApplicationContext<AcisApplication>()
         val id = runBlocking {
-            app.preferencias.recordar(false, Perfil.CLIENTE, "")
-            val repo = app.repository
+            app.container.preferencias.recordar(false, Perfil.CLIENTE, "")
+            val repo = app.container.repository
             repo.inicializar()
             val id = requireNotNull(repo.crear("Local de prueba", "Refrigerador de prueba", "Revisar luz",
                 "20/11/2030 09:00", TipoOt.CORRECTIVA, PrioridadOt.MEDIA))
@@ -45,9 +45,9 @@ class RevisionClienteTest {
         lateinit var vm: OrdenesViewModel
         lateinit var clima: ClimaViewModel
         compose.runOnIdle {
-            app.sesion.perfil = Perfil.CLIENTE
-            vm = OrdenesViewModel(app)
-            clima = ClimaViewModel(app)
+            app.container.sesion.perfil = Perfil.CLIENTE
+            vm = OrdenesViewModel(app.container.repository, app.container.sesion, app.container.preferencias, app.container::tareaEnSegundoPlano)
+            clima = ClimaViewModel(app.container.clima)
             modelos.put("ordenes", vm)
             modelos.put("clima", clima)
         }

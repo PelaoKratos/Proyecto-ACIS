@@ -1,6 +1,6 @@
 # Proyecto ACIS
 
-> **Nueva pauta EFT revisada el 18/11/2026:** la versión local 1.1.0 no es todavía la entrega final EFT. Falta completar la integración de backend Spring Boot, cuatro roles, cuentas y cobertura medida del 80 %. El diagnóstico y el orden de implementación están en [Plan EFT](docs/plan-eft.md). El paquete anterior se conserva como referencia del avance local.
+> **Avance EFT del 25/11/2026:** la versión local 1.1.0 no es todavía la entrega final EFT. Las cuentas, cuatro roles, catálogo, OT, visitas, informes, fotografías y revisión se conectan con Spring Boot. Continúan pendientes la sincronización sin conexión y la cobertura medida del 80 %. Ver [Plan EFT](docs/plan-eft.md) y [Etapa 4 remota](docs/etapa-4-remota.md). El paquete firmado anterior se conserva como referencia.
 
 Aplicación Android en Kotlin para gestionar órdenes de servicio técnico. Entrega académica de DSY1105, versión **1.1.0** (versionCode 2).
 
@@ -10,6 +10,8 @@ Aplicación Android en Kotlin para gestionar órdenes de servicio técnico. Entr
 - Docente: Alejandro Sepúlveda.
 
 ## Funciones
+
+El recorrido de visitas está disponible en demostración local y mediante cuentas remotas. El acceso con cuentas conecta registro, sesión, perfil, usuarios, clientes, locales, equipos, planificación de OT, visitas, informes, fotografías y revisión. Técnico y cliente consultan solo sus órdenes remotas. Las acciones remotas requieren conexión para confirmarse en el servidor.
 
 - **Planificador:** administrar clientes, locales y equipos; crear, editar, eliminar y asignar OT; consultar clima para equipos exteriores y reportes SLA.
 - **Técnico:** consultar sus asignaciones, aceptar, rechazar o postergar; iniciar una visita con ubicación opcional, guardar borrador, agregar materiales y fotos de cámara o galería y enviar el informe.
@@ -33,6 +35,8 @@ Una instalación nueva comienza vacía. Planificador > Mi perfil permite cargar 
 
 ## Arquitectura
 
+La app usa MVVM con dependencias explícitas: `data/di/AppContainer.kt` crea los repositorios y `ui/viewmodel/AcisViewModelFactory.kt` inyecta cada uno en el ViewModel correspondiente. Los ViewModels están organizados por función. La sesión remota se cifra con Android Keystore, las copias de respaldo están desactivadas y los servicios validan permisos por rol. Detalles en [arquitectura](docs/arquitectura.md).
+
 - `ui/screens`: pantallas por función; `ui/navigation`: rutas.
 - `ui/viewmodel` y `ui/state`: acciones, formularios y estado observable.
 - `ui/components` y `ui/theme`: elementos compartidos y estilo.
@@ -48,7 +52,11 @@ Las escrituras de Room se realizan en segundo plano y guardan orden, evento y re
 .\gradlew.bat testDebugUnitTest assembleDebug assembleDebugAndroidTest assembleRelease lintRelease
 ```
 
-Último resultado registrado: **98 pruebas JVM aprobadas**, compilación debug/release y de pruebas Android correcta. Lint release: 0 errores, 32 avisos de mantenimiento y 3 sugerencias. La prueba automatizada del calendario y la de revisión del cliente siguen pendientes por incidencias del emulador descritas en [pruebas de recorridos](docs/pruebas-recorridos.md). No se cuentan como aprobadas.
+La entrega local 1.1.0 quedó con 98 pruebas JVM aprobadas. La verificación del 26/11/2026 aprueba **152 pruebas JVM y 98 pruebas del backend**, además de las cinco pruebas de interfaz de gestión remota, incluidos los selectores nativos de fecha/hora, visita con foto y revisión del cliente. Compilan debug, release y las pruebas Android. En etapa 3 pasaron además ocho pruebas de interfaz y una prueba Android contra los servicios reales; estas últimas no se repitieron completas en esta continuación. Alcance y resultados en [etapa 4 remota](docs/etapa-4-remota.md); las comprobaciones pendientes del recorrido local siguen en [pruebas de recorridos](docs/pruebas-recorridos.md).
+
+La etapa de cobertura del mismo día amplía la suite a **170 pruebas JVM aprobadas** y mide **83,80 % de líneas en domain, ViewModels y repositorios**. `:app:verificarCoberturaLogica`, también enlazada a `check`, exige el 80 % global en ese alcance. No se afirma ese porcentaje para toda la app ni para cada clase. Informes, comandos, métricas de ramas y límites en [cobertura de lógica](docs/cobertura-logica.md).
+
+El ciclo completo de servidor se validó además con **PostgreSQL 17.12: 103 comprobaciones y 63 peticiones HTTP**. Asignación, visita, fotos, informe, observación, respuesta y cierre se conservaron al reiniciar los servicios; las bases temporales se retiraron al finalizar. Evidencia y procedimiento en [validación PostgreSQL](docs/validacion-postgresql.md). No se presenta esta ejecución desde el computador como una prueba Android entre dispositivos.
 
 La [APK firmada 1.1.0](apk/ACIS-1.1.0-release.apk) fue creada por el equipo y su firma se verificó el 18/11/2026. El equipo confirmó instalación y apertura en emulador. Los archivos de la APK coinciden con la compilación release comprobada, salvo metadatos de firma. Ver [entrega](docs/entrega.md).
 
@@ -70,12 +78,12 @@ El encargo exige planificación compartida y evidencia de participación real. E
 
 ## Ampliación posterior
 
-La base local 1.1.0 se conserva en main y feature/mejoras-acis. La adecuación a la EFT se trabajará en backend-sincronizacion: la pauta requiere microservicios Spring Boot, cuentas reales, cuatro roles y cobertura medida. No hay servidor propio desplegado ni envío real de OT o fotos.
+La base local 1.1.0 se conserva en main y feature/mejoras-acis. La adecuación a la EFT se trabaja en backend-sincronizacion: la pauta requiere microservicios Spring Boot, cuentas reales, cuatro roles y cobertura medida. Los servicios de desarrollo permiten compartir OT, informes y fotos mediante la API; el despliegue de producción sigue pendiente.
 
 ## Base del backend EFT
 
-En backend-sincronizacion se incorporan dos aplicaciones Spring Boot en Java 17: usuarios-service y operaciones-service. Tienen puertos y bases PostgreSQL separados, migraciones Flyway, estado HTTP y formato de errores. Usuarios implementa registro, login, renovación, cierre, recuperación por correo, perfil y administración de cuatro roles. Operaciones conserva sus rutas de negocio cerradas. Android mantiene sus perfiles demo actuales.
+En backend-sincronizacion se incorporan dos aplicaciones Spring Boot en Java 17: usuarios-service y operaciones-service. Tienen puertos y bases PostgreSQL separados, migraciones Flyway, estado HTTP y formato de errores. Usuarios implementa cuentas, cuatro roles y un directorio de referencias activas para asociación y asignación. Operaciones verifica las sesiones, gestiona el catálogo y las OT y filtra el acceso por cuenta. Android conecta ambos servicios con Retrofit y conserva la demostración separada.
 
-La etapa 1 pasó 20 pruebas del backend y se comprobó con PostgreSQL real el arranque, aislamiento de cuentas y conservación de datos al reiniciar. El avance de cuentas pasó 50 pruebas y una comprobación adicional con PostgreSQL y SMTP local: permisos, cambio de clave, uso único y revocación. No se modificó el código Android ni se volvió a ejecutar su suite de 98 pruebas en este avance. Todavía no hay login, CRUD ni sincronización real en la app.
+La etapa 1 pasó 20 pruebas del backend; cuentas amplió la suite a 50, clientes a 69 y el cierre de catálogo/OT a 92. La suite actual del backend pasa 98 pruebas. Las etapas anteriores comprobaron PostgreSQL y SMTP local, persistencia al reiniciar, permisos, revocación e indisponibilidad de usuarios. Android conecta catálogo, planificación, visitas, informes, fotografías y revisión. Las verificaciones específicas y sus límites se documentan por etapa.
 
-Ver [ejecución del backend](backend/README.md) y [contrato de la API](backend/contrato-api.md). El siguiente paso es conectar las cuentas y los cuatro roles en Android antes de abrir el primer CRUD remoto.
+Ver [ejecución del backend](backend/README.md), [contrato de la API](backend/contrato-api.md), [cuentas en Android](docs/cuentas-android.md), [etapa 3 remota](docs/etapa-3-remota.md) y [etapa 4 remota](docs/etapa-4-remota.md).

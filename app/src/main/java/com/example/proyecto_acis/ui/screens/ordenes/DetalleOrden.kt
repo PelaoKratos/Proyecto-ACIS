@@ -71,8 +71,8 @@ import com.example.proyecto_acis.ui.components.SeccionFormulario
 import com.example.proyecto_acis.ui.components.SyncStatusPill
 import com.example.proyecto_acis.ui.components.TituloSeccion
 import com.example.proyecto_acis.ui.components.WeatherBanner
-import com.example.proyecto_acis.ui.viewmodel.ClimaViewModel
-import com.example.proyecto_acis.ui.viewmodel.OrdenesViewModel
+import com.example.proyecto_acis.ui.viewmodel.clima.ClimaViewModel
+import com.example.proyecto_acis.ui.viewmodel.ordenes.OrdenesViewModel
 import java.io.File
 import java.util.Calendar
 import java.util.Locale

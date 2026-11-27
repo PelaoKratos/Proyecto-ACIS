@@ -14,7 +14,7 @@ import androidx.navigation.compose.*
 import com.example.proyecto_acis.R
 import com.example.proyecto_acis.domain.model.Perfil
 import com.example.proyecto_acis.ui.components.PanelSincronizacion
-import com.example.proyecto_acis.ui.viewmodel.OrdenesViewModel
+import com.example.proyecto_acis.ui.viewmodel.ordenes.OrdenesViewModel
 
 @Composable
 internal fun PerfilActual(perfil: Perfil, tecnico: String, viewModel: OrdenesViewModel, ids: Set<String>, onCambiar: () -> Unit,

@@ -3,6 +3,7 @@ package com.example.proyecto_acis.ui.viewmodel
 import android.os.Looper
 import androidx.lifecycle.ViewModelStore
 import com.example.proyecto_acis.AcisApplication
+import com.example.proyecto_acis.ui.viewmodel.ordenes.OrdenesViewModel
 import com.example.proyecto_acis.domain.model.*
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
@@ -25,8 +26,8 @@ class RecorridosViewModelTest {
 
     @Before fun preparar() {
         app = RuntimeEnvironment.getApplication() as AcisApplication
-        runBlocking { app.repository.inicializar() }
-        vm = OrdenesViewModel(app)
+        runBlocking { app.container.repository.inicializar() }
+        vm = OrdenesViewModel(app.container.repository, app.container.sesion, app.container.preferencias, app.container::tareaEnSegundoPlano)
         modelos.put("ordenes", vm)
         val limite = System.nanoTime() + 5_000_000_000L
         while (vm.preferencias.value.cargando && System.nanoTime() < limite) {
@@ -38,7 +39,7 @@ class RecorridosViewModelTest {
 
     @After fun cerrar() {
         modelos.clear()
-        app.tareas.cancel()
+        app.container.cerrarTareas()
     }
 
     @Test fun recorreCreacionEdicionVisitaObservacionYConformidad() = runBlocking {

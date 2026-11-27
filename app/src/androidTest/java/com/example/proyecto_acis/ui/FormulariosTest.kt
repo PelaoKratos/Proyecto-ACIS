@@ -19,9 +19,9 @@ import com.example.proyecto_acis.domain.model.TipoOt
 import com.example.proyecto_acis.ui.screens.catalogo.FormularioCliente
 import com.example.proyecto_acis.ui.screens.ordenes.CrearOrden
 import com.example.proyecto_acis.ui.theme.ProyectoACISTheme
-import com.example.proyecto_acis.ui.viewmodel.CatastroViewModel
-import com.example.proyecto_acis.ui.viewmodel.ClimaViewModel
-import com.example.proyecto_acis.ui.viewmodel.OrdenesViewModel
+import com.example.proyecto_acis.ui.viewmodel.catalogo.CatastroViewModel
+import com.example.proyecto_acis.ui.viewmodel.clima.ClimaViewModel
+import com.example.proyecto_acis.ui.viewmodel.ordenes.OrdenesViewModel
 import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Rule
@@ -35,11 +35,11 @@ class FormulariosTest {
 
     @Before fun preparar() {
         application = ApplicationProvider.getApplicationContext()
-        application.sesion.perfil = Perfil.PLANIFICADOR
+        application.container.sesion.perfil = Perfil.PLANIFICADOR
     }
 
     @Test fun nombreDelClienteCorrigeElErrorEnLaPantalla() {
-        val viewModel = CatastroViewModel(application)
+        val viewModel = CatastroViewModel(application.container.repository, application.container.sesion)
         viewModel.prepararCliente()
         compose.setContent { ProyectoACISTheme { FormularioCliente(viewModel) {} } }
 
@@ -51,8 +51,8 @@ class FormulariosTest {
     }
 
     @Test fun volverAlPasoAnteriorConservaLosDatosDeLaOt() {
-        val viewModel = OrdenesViewModel(application)
-        val climaViewModel = ClimaViewModel(application)
+        val viewModel = crearOrdenesViewModel()
+        val climaViewModel = ClimaViewModel(application.container.clima)
         viewModel.prepararCreacion("Local de prueba", "Refrigerador de prueba")
         compose.setContent {
             ProyectoACISTheme { CrearOrden(viewModel, climaViewModel, {}, {}) }
@@ -70,7 +70,7 @@ class FormulariosTest {
     }
 
     @Test fun consultarInformeNoModificaElEstadoYNuevaPreparacionConservaLoEscrito() {
-        val viewModel = OrdenesViewModel(application)
+        val viewModel = crearOrdenesViewModel()
         val orden = OrdenTrabajo("OT-PRUEBA", "Local", "Equipo", "Revisar", "20/11/2026 09:00")
         viewModel.formularioDetalle(orden)
         assertTrue(viewModel.detalle.value.formularios.isEmpty())
@@ -84,8 +84,8 @@ class FormulariosTest {
     }
 
     @Test fun selectoresAbrenLaFechaYHoraDelFormularioYCancelarNoLasCambia() {
-        val viewModel = OrdenesViewModel(application)
-        val climaViewModel = ClimaViewModel(application)
+        val viewModel = crearOrdenesViewModel()
+        val climaViewModel = ClimaViewModel(application.container.clima)
         viewModel.prepararCreacion("Local de prueba", "Equipo de prueba")
         viewModel.cambiarDescripcion("Revisar equipo")
         viewModel.cambiarTipo(TipoOt.CORRECTIVA)
@@ -121,4 +121,11 @@ class FormulariosTest {
             assertEquals(3, viewModel.creacion.value.paso)
         }
     }
+
+    private fun crearOrdenesViewModel() = OrdenesViewModel(
+        application.container.repository,
+        application.container.sesion,
+        application.container.preferencias,
+        application.container::tareaEnSegundoPlano
+    )
 }

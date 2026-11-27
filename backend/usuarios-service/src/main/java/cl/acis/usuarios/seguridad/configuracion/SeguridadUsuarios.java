@@ -28,6 +28,7 @@ public class SeguridadUsuarios {
                 .requestMatchers(HttpMethod.POST, "/api/v1/auth/registro", "/api/v1/auth/login", "/api/v1/auth/renovar",
                     "/api/v1/auth/recuperacion", "/api/v1/auth/restablecer").permitAll()
                 .requestMatchers("/api/v1/usuarios", "/api/v1/usuarios/**").hasRole("ADMINISTRADOR")
+                .requestMatchers(HttpMethod.GET, "/api/v1/directorio", "/api/v1/directorio/**").hasAnyRole("ADMINISTRADOR", "PLANIFICADOR")
                 .requestMatchers(HttpMethod.POST, "/api/v1/auth/logout").authenticated()
                 .requestMatchers(HttpMethod.GET, "/api/v1/auth/sesion", "/api/v1/mi-perfil").authenticated()
                 .requestMatchers(HttpMethod.PUT, "/api/v1/mi-perfil").authenticated()

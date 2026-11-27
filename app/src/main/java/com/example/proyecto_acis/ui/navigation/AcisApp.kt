@@ -30,9 +30,9 @@ import com.example.proyecto_acis.ui.screens.ordenes.ListaOrdenes
 import com.example.proyecto_acis.ui.screens.perfil.PerfilActual
 import com.example.proyecto_acis.ui.screens.perfil.SeleccionPerfil
 import com.example.proyecto_acis.ui.screens.reportes.ReportePlanificador
-import com.example.proyecto_acis.ui.viewmodel.CatastroViewModel
-import com.example.proyecto_acis.ui.viewmodel.ClimaViewModel
-import com.example.proyecto_acis.ui.viewmodel.OrdenesViewModel
+import com.example.proyecto_acis.ui.viewmodel.catalogo.CatastroViewModel
+import com.example.proyecto_acis.ui.viewmodel.clima.ClimaViewModel
+import com.example.proyecto_acis.ui.viewmodel.ordenes.OrdenesViewModel
 import kotlinx.coroutines.delay
 
 private object RutasAcis {

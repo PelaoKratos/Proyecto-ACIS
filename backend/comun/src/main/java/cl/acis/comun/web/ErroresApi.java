@@ -28,7 +28,8 @@ public class ErroresApi {
             error.codigo(), error.getMessage(), error.campos(), peticion.getRequestURI()));
     }
 
-    @ExceptionHandler(org.springframework.web.method.annotation.MethodArgumentTypeMismatchException.class)
+    @ExceptionHandler({org.springframework.web.method.annotation.MethodArgumentTypeMismatchException.class,
+        org.springframework.web.bind.MissingServletRequestParameterException.class})
     public ResponseEntity<ErrorApi> parametro(HttpServletRequest peticion) {
         return ResponseEntity.badRequest().body(ErrorApi.crear(
             "PARAMETRO_INVALIDO", "Revisa los parámetros de la petición.", Map.of(), peticion.getRequestURI()));
@@ -58,7 +59,7 @@ public class ErroresApi {
     @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
     public ResponseEntity<ErrorApi> contenido(HttpServletRequest peticion) {
         return ResponseEntity.status(415).body(ErrorApi.crear(
-            "TIPO_NO_ADMITIDO", "Envía los datos como JSON.", Map.of(), peticion.getRequestURI()));
+            "TIPO_NO_ADMITIDO", "El tipo de contenido no es compatible con esta acción.", Map.of(), peticion.getRequestURI()));
     }
 
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)

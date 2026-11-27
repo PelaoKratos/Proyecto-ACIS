@@ -11,7 +11,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.example.proyecto_acis.data.sync.EstadoSync
 import com.example.proyecto_acis.data.sync.RegistroSync
-import com.example.proyecto_acis.ui.viewmodel.OrdenesViewModel
+import com.example.proyecto_acis.ui.viewmodel.ordenes.OrdenesViewModel
 
 @Composable
 fun SyncStatusPill(registro: RegistroSync?) {

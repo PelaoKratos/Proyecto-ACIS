@@ -39,8 +39,8 @@ import com.example.proyecto_acis.ui.components.SeccionFormulario
 import com.example.proyecto_acis.ui.components.SelectorConTexto
 import com.example.proyecto_acis.ui.components.StepProgress
 import com.example.proyecto_acis.ui.components.WeatherBanner
-import com.example.proyecto_acis.ui.viewmodel.ClimaViewModel
-import com.example.proyecto_acis.ui.viewmodel.OrdenesViewModel
+import com.example.proyecto_acis.ui.viewmodel.clima.ClimaViewModel
+import com.example.proyecto_acis.ui.viewmodel.ordenes.OrdenesViewModel
 import java.util.Calendar
 import java.util.Locale
 

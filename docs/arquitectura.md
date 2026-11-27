@@ -1,5 +1,33 @@
 # Arquitectura y ubicación de archivos
 
+## Organización MVVM y límites de seguridad
+
+La app Android se organiza por capas y por función. El flujo de una acción es:
+
+```text
+Compose (ui/screens) → ViewModel (ui/viewmodel/<función>) → Repository (data/repository)
+                         ↓                                  ↓
+                    StateFlow (ui/state)           domain + Room/Retrofit
+```
+
+- `AcisApplication` solo crea el `AppContainer`, que vive en `data/di` y mantiene una instancia de las dependencias compartidas.
+- `AcisViewModelFactory` es el punto único de creación de ViewModels. Sus dependencias entran por constructor; un ViewModel no busca servicios mediante casts a `Application`.
+- Los ViewModels se agrupan por función: `cuenta`, `operaciones`, `ordenes`, `catalogo` y `clima`. Cada uno expone estado de solo lectura; Compose observa el estado y envía eventos al ViewModel.
+- Los repositorios coordinan fuentes de datos; pantallas y ViewModels no abren Room ni construyen clientes Retrofit. Modelos y validaciones de negocio permanecen en `domain`.
+
+### Controles de seguridad que se conservan
+
+- Android desactiva las copias de respaldo (`allowBackup=false`) y guarda tokens de sesión cifrados con AES-GCM y una clave de Android Keystore en `SesionCifrada`.
+- HTTP se permite únicamente en el manifiesto de `debug` para desarrollo local. El manifiesto principal mantiene `usesCleartextTraffic=false`; la app de entrega exige HTTPS al validar la dirección.
+- La interfaz oculta funciones según el rol, pero los permisos efectivos se comprueban en los servicios Spring. El rol enviado por la app no sustituye la identidad ni la autorización del servidor.
+- La factoría falla si se solicita un ViewModel no registrado o si un ViewModel remoto no recibe una cuenta autenticada.
+
+La configuración HTTP de `debug` facilita ejecutar el backend local desde el emulador o el teléfono. No debe usarse como configuración de producción; el servicio de desarrollo y sus puertos deben mantenerse en una red controlada.
+
+## Organización MVVM actualizada
+
+El cableado está centralizado en `data/di/AppContainer.kt` y `ui/viewmodel/AcisViewModelFactory.kt`. `MainActivity` obtiene el ViewModel de cuentas mediante la factoría; la pantalla remota crea sus ViewModels con la misma factoría y un `ViewModelStore` asociado a cuenta/rol. `OrdenesViewModel`, `CatastroViewModel` y `ClimaViewModel` reciben ahora sus dependencias en el constructor y son `ViewModel` sin dependencia directa de Android `Application`.
+
 ACIS usa MVVM: la pantalla recibe acciones, el ViewModel coordina estado y validación, y el repositorio accede a las fuentes de datos. Los paquetes permiten encontrar cada responsabilidad sin buscar pantallas dentro de un archivo de navegación.
 
 ## Paquetes
@@ -7,8 +35,9 @@ ACIS usa MVVM: la pantalla recibe acciones, el ViewModel coordina estado y valid
 Bajo `app/src/main/java/com/example/proyecto_acis`:
 
 ```text
-MainActivity.kt                   Inicio de la actividad y tema
-AcisApplication.kt                Repositorios compartidos
+MainActivity.kt                   Inicio de sesión y entrada a la demostración local
+AcisApplication.kt                Raíz Android del contenedor de dependencias
+data/di/AppContainer.kt           Repositorios y dependencias compartidas
 session/                          Perfil y técnico de demostración
 ui/
   navigation/                     NavHost, rutas y barra de navegación
@@ -18,7 +47,7 @@ ui/
     ordenes/                      Listado, creación y detalle de OT
     catalogo/                     Clientes, locales y equipos
     reportes/                     Reporte mensual y actividad general
-  viewmodel/                      Estado y acciones de cada flujo
+  viewmodel/                      Factoría y ViewModels agrupados por función
   state/                          Modelos del estado de los formularios
   components/                     Campos, secciones, estados, fotos y avisos
   theme/                          Colores, tipografía y formas
@@ -45,9 +74,9 @@ device/
 
 ## Recorrido para estudiar el código
 
-1. `MainActivity` obtiene los ViewModels y abre `ui/navigation/AcisApp.kt`.
+1. `MainActivity` obtiene `AppContainer` y crea los ViewModels desde `AcisViewModelFactory`.
 2. La navegación selecciona una pantalla de `ui/screens` y le entrega el estado y las acciones necesarias.
-3. `CrearOrden.kt` llama a `OrdenesViewModel.crear()`; las reglas del formulario están en `domain/validation/ValidadorOt.kt`.
+3. `CrearOrden.kt` envía acciones a `ui/viewmodel/ordenes/OrdenesViewModel`; las reglas del formulario están en `domain/validation/ValidadorOt.kt`.
 4. `data/repository/OrdenesRepository.kt` prepara la operación; `data/local/OrdenesDb.kt` guarda OT, evento y revisión pendiente en una transacción.
 5. El repositorio actualiza StateFlow y Compose observa el resultado para actualizar la pantalla.
 

@@ -15,7 +15,7 @@ import com.example.proyecto_acis.domain.model.Equipo
 import com.example.proyecto_acis.domain.model.Local
 import com.example.proyecto_acis.ui.components.CampoFormulario
 import com.example.proyecto_acis.ui.components.ErrorSeleccion
-import com.example.proyecto_acis.ui.viewmodel.CatastroViewModel
+import com.example.proyecto_acis.ui.viewmodel.catalogo.CatastroViewModel
 
 @Composable
 internal fun FormularioEquipo(viewModel: CatastroViewModel, onVolver: () -> Unit) {
