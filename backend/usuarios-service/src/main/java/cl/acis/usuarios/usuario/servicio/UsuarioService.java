@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Clock;
 import java.util.UUID;
 
+/** Aplica reglas del perfil, administración de roles y creación controlada del administrador inicial. */
 @Service
 public class UsuarioService {
     private final UsuarioRepository usuarios;
@@ -24,6 +25,7 @@ public class UsuarioService {
         this.usuarios = usuarios; this.sesiones = sesiones; this.reloj = reloj; this.claves = claves;
     }
     @Transactional(readOnly = true)
+    /** Busca el perfil y devuelve solo los campos públicos de la cuenta. */
     public UsuarioRespuesta perfil(UUID id) { return UsuarioRespuesta.desde(buscar(id)); }
 
     @Transactional
@@ -40,6 +42,7 @@ public class UsuarioService {
     }
 
     @Transactional
+    /** Cambia rol/estado, protege la última cuenta administradora y revoca sesiones al desactivar. */
     public UsuarioRespuesta permisos(UUID actorId, UUID id, PermisosSolicitud datos) {
         usuarios.bloquearAdministracion();
         Usuario actor = buscar(actorId);
@@ -58,6 +61,7 @@ public class UsuarioService {
     }
 
     @Transactional
+    /** Crea el administrador inicial solo si no existe una cuenta administradora. */
     public void crearAdministradorInicial(String nombre, String correo, String clave) {
         ReglasCuenta.clave(clave);
         usuarios.bloquearAdministracion();

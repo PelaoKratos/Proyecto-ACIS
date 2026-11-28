@@ -16,6 +16,7 @@ import com.example.proyecto_acis.domain.model.Perfil
 import com.example.proyecto_acis.ui.components.PanelSincronizacion
 import com.example.proyecto_acis.ui.viewmodel.ordenes.OrdenesViewModel
 
+/** Muestra la portada del rol activo y accesos a sus funciones principales. */
 @Composable
 internal fun PerfilActual(perfil: Perfil, tecnico: String, viewModel: OrdenesViewModel, ids: Set<String>, onCambiar: () -> Unit,
     onDemo: (() -> Unit)? = null, mensajeDemo: String = "") {

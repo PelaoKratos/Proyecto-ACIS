@@ -11,6 +11,7 @@ import com.example.proyecto_acis.domain.service.ResumenSla
 import com.example.proyecto_acis.ui.theme.EstadoColors
 import java.util.Locale
 
+/** Resume carga y métricas SLA y permite abrir las órdenes correspondientes. */
 @Composable
 internal fun ReportePlanificador(resumen: ResumenOperativo, sla: ResumenSla, onMes: (Int) -> Unit, onSeleccionar: (String) -> Unit) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp),

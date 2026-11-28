@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
+/** Solicita al sistema el permiso de red local necesario para conectar con un servidor de pruebas. */
 @Composable
 internal fun PermisoRedLocal(servidor: String, ocupado: Boolean, onConcedido: () -> Unit) {
     if (Build.VERSION.SDK_INT < 37) return

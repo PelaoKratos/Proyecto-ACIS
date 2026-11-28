@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import com.example.proyecto_acis.ui.viewmodel.OperacionesPantalla
 
+/** Coordina altas y ediciones locales del catálogo y publica errores de validación por campo. */
 class CatastroViewModel(
     private val repository: OrdenesRepository,
     private val sesion: SesionDemo,

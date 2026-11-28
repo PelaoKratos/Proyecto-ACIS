@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Clock;
 import java.time.Duration;
 
+/** Gestiona códigos de recuperación de un solo uso y el cambio de contraseña. */
 @Service
 public class RecuperacionService {
     private final UsuarioRepository usuarios;
@@ -28,6 +29,7 @@ public class RecuperacionService {
         this.claves = claves; this.reloj = reloj; this.eventos = eventos;
     }
 
+    /** Genera una recuperación para el correo indicado y solicita el envío del código por correo. */
     @Transactional
     public void solicitar(String correo) {
         var buscado = usuarios.porCorreo(ReglasCuenta.correo(correo));
@@ -41,6 +43,7 @@ public class RecuperacionService {
         eventos.publishEvent(new AvisoRecuperacion(usuario.correo(), token));
     }
 
+    /** Valida el código vigente, cambia la contraseña e invalida las sesiones anteriores. */
     @Transactional
     public void restablecer(String token, String clave) {
         ReglasCuenta.clave(clave);

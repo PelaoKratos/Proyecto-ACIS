@@ -13,6 +13,7 @@ import com.example.proyecto_acis.device.maps.buscarLocalEnMapa
 import com.example.proyecto_acis.domain.model.Catastro
 import com.example.proyecto_acis.domain.service.DestinoMapa
 
+/** Lista los locales del catálogo local y conecta las acciones de crear/editar. */
 @Composable
 internal fun ListaLocales(catastro: Catastro, onNuevo: () -> Unit, onEditar: (String) -> Unit, mensaje: String = "") {
     val context = LocalContext.current

@@ -14,6 +14,7 @@ import retrofit2.HttpException
 import retrofit2.Response
 import java.io.IOException
 
+/** Coordina autenticación remota, sesión local cifrada, perfil y administración de cuentas. */
 class CuentasRepository(
     private val almacen: AlmacenSesion,
     private val permitirHttp: Boolean,
@@ -47,6 +48,7 @@ class CuentasRepository(
         servicio = null
     }
 
+    /** Recupera la sesión cifrada al abrir la app y valida su estado con el servidor. */
     suspend fun restaurar(): Cuenta? = ejecutar {
         val anterior = almacen.leer() ?: return@ejecutar null
         if (ClienteCuentas.direccion(anterior.servidor, permitirHttp) != ClienteCuentas.direccion(servidor, permitirHttp)) {
@@ -57,20 +59,24 @@ class CuentasRepository(
         autenticado { api().perfil(it) }.also { cuentaId = it.id }
     }
 
+    /** Inicia sesión, conserva de forma cifrada los tokens y devuelve el perfil autenticado. */
     suspend fun login(correo: String, clave: String): Cuenta = ejecutar {
         val tokens = api().login(LoginSolicitud(correo.trim(), clave))
         guardar(tokens)
         tokens.usuario
     }
 
+    /** Registra una cuenta nueva en el servicio de usuarios. */
     suspend fun registrar(nombre: String, correo: String, clave: String): Cuenta = ejecutar {
         api().registrar(RegistroSolicitud(nombre.trim(), correo.trim(), clave))
     }
 
+    /** Solicita al servicio el envío de un código temporal al correo registrado. */
     suspend fun recuperar(correo: String) = ejecutar {
         comprobar(api().recuperar(RecuperacionSolicitud(correo.trim())))
     }
 
+    /** Envía el código y la nueva contraseña para completar la recuperación. */
     suspend fun restablecer(codigo: String, clave: String) = ejecutar {
         comprobar(api().restablecer(RestablecerSolicitud(codigo.trim(), clave)))
     }
@@ -80,6 +86,7 @@ class CuentasRepository(
         autenticado { api().editar(it, PerfilSolicitud(nombre.trim(), version)) }
     }
     suspend fun usuarios(pagina: Int): PaginaCuentas = ejecutar { autenticado { api().usuarios(it, pagina) } }
+    /** Solicita al servidor cambiar el rol o estado de la cuenta con control de versión. */
     suspend fun permisos(cuenta: Cuenta, rol: RolCuenta, activo: Boolean): Cuenta = ejecutar {
         autenticado { api().permisos(it, cuenta.id, PermisosSolicitud(rol, activo, cuenta.version)) }
     }
@@ -89,6 +96,7 @@ class CuentasRepository(
         autenticado(accion)
     }
 
+    /** Revoca la sesión remota cuando hay conexión y siempre limpia el acceso local. */
     suspend fun cerrar(): Boolean = ejecutar {
         var confirmado = false
         try {
@@ -108,6 +116,7 @@ class CuentasRepository(
         confirmado
     }
 
+    /** Obtiene un token válido, renueva la sesión si corresponde y ejecuta la llamada protegida. */
     private suspend fun <T> autenticado(accion: suspend (String) -> T): T {
         val actual = sesion ?: throw FalloCuenta("Inicia sesión para continuar.", estado = 401)
         try { return accion("Bearer ${actual.acceso}") }

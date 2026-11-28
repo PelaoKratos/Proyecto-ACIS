@@ -18,6 +18,7 @@ import com.example.proyecto_acis.domain.validation.FechaRemota
 import com.example.proyecto_acis.ui.state.operaciones.EstadoGestion
 import com.example.proyecto_acis.ui.viewmodel.operaciones.GestionViewModel
 
+/** Presenta el ciclo remoto de la orden y muestra acciones disponibles para el rol actual. */
 @Composable
 internal fun DetalleOrdenRemota(estado: EstadoGestion, vm: GestionViewModel, onEliminar: () -> Unit) {
     val o = estado.detalle ?: return

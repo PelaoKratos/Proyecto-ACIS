@@ -16,11 +16,13 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 import java.util.List;
 
+/** Convierte el token bearer en una identidad autenticada y rechaza sesiones inválidas. */
 public class FiltroSesion extends OncePerRequestFilter {
     private final AutenticacionService sesiones;
     private final ObjectMapper json;
     public FiltroSesion(AutenticacionService sesiones, ObjectMapper json) { this.sesiones = sesiones; this.json = json; }
 
+    /** Comprueba la sesión antes de que el controlador procese la solicitud protegida. */
     @Override protected void doFilterInternal(HttpServletRequest peticion, HttpServletResponse respuesta, FilterChain cadena)
         throws ServletException, IOException {
         String autorizacion = peticion.getHeader("Authorization");

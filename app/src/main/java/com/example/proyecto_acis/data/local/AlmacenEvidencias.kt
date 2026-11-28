@@ -15,9 +15,11 @@ import java.util.UUID
 
 class ImagenNoValida(mensaje: String) : IOException(mensaje)
 
+/** Importa fotos al almacenamiento privado de la app y conserva copias optimizadas por orden. */
 internal class AlmacenEvidencias(private val context: Context,
     private val limiteBytes: Long = 20L * 1024 * 1024) {
 
+    /** Copia una imagen del selector, valida tamaño/formato, aplica orientación y la convierte a JPEG. */
     @WorkerThread
     fun importar(uri: Uri, ordenId: String, tipo: String, asegurarActivo: () -> Unit = {}): File {
         require(ordenId.isNotBlank() && ordenId == File(ordenId).name && '\\' !in ordenId)
@@ -77,6 +79,7 @@ internal class AlmacenEvidencias(private val context: Context,
         }
     }
 
+    /** Lee la orientación EXIF y calcula la transformación visual de la fotografía. */
     private fun orientacion(archivo: File): Matrix {
         val valor = try { ExifInterface(archivo.path).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL) }
             catch (_: IOException) { ExifInterface.ORIENTATION_NORMAL }

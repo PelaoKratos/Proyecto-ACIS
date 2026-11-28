@@ -11,6 +11,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import retrofit2.HttpException
 
+/** Coordina CRUD remoto de clientes, validación y caché local ligada a cuenta/servidor. */
 class ClientesRepository(
     private val cuentas: CuentasRepository,
     private val cuenta: Cuenta,

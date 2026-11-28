@@ -11,6 +11,7 @@ import com.example.proyecto_acis.ui.components.AccionesCatastro
 import com.example.proyecto_acis.ui.components.CampoFormulario
 import com.example.proyecto_acis.ui.viewmodel.catalogo.CatastroViewModel
 
+/** Captura datos y plazos de atención del cliente local. */
 @Composable
 internal fun FormularioCliente(viewModel: CatastroViewModel, onVolver: () -> Unit) {
     val estado by viewModel.estado.collectAsState()

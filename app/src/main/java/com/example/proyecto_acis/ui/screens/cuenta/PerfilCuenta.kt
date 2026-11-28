@@ -9,6 +9,7 @@ import com.example.proyecto_acis.domain.model.cuenta.RolCuenta
 import com.example.proyecto_acis.ui.state.cuenta.*
 import com.example.proyecto_acis.ui.viewmodel.cuenta.CuentasViewModel
 
+/** Muestra las opciones disponibles tras autenticar una cuenta remota. */
 @Composable
 internal fun InicioCuenta(estado: EstadoCuentas, vm: CuentasViewModel) {
     val cuenta = estado.cuenta ?: return
@@ -36,6 +37,7 @@ internal fun InicioCuenta(estado: EstadoCuentas, vm: CuentasViewModel) {
         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
+/** Permite consultar y editar los datos personales de la cuenta autenticada. */
 @Composable
 internal fun PerfilCuenta(estado: EstadoCuentas, vm: CuentasViewModel) {
     val cuenta = estado.cuenta ?: return

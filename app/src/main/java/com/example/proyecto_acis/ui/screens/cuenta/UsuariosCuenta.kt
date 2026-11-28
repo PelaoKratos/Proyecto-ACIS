@@ -9,6 +9,7 @@ import com.example.proyecto_acis.domain.model.cuenta.*
 import com.example.proyecto_acis.ui.state.cuenta.EstadoCuentas
 import com.example.proyecto_acis.ui.viewmodel.cuenta.CuentasViewModel
 
+/** Presenta la lista administrativa de usuarios y permite editar rol/estado según permisos. */
 @Composable
 internal fun UsuariosCuenta(estado: EstadoCuentas, vm: CuentasViewModel) {
     Text("Usuarios", style = MaterialTheme.typography.headlineMedium)

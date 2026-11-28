@@ -11,11 +11,13 @@ import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
+/** Guarda y recupera la sesión remota cifrada con AES-GCM y una clave de Android Keystore. */
 class SesionCifrada(context: Context) : AlmacenSesion {
     private val preferencias = context.getSharedPreferences("cuenta_cifrada", Context.MODE_PRIVATE)
     private val gson = Gson()
     private val alias = "acis_sesion_v1"
 
+    /** Reutiliza la clave protegida por el dispositivo o la crea para cifrar la sesión. */
     private fun clave(): SecretKey {
         val almacen = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
         (almacen.getKey(alias, null) as? SecretKey)?.let { return it }
@@ -25,6 +27,7 @@ class SesionCifrada(context: Context) : AlmacenSesion {
         }.generateKey()
     }
 
+    /** Descifra la sesión guardada; si el contenido no es válido, la descarta como ausente. */
     override fun leer(): SesionGuardada? {
         val texto = preferencias.getString("sesion", null) ?: return null
         return try {

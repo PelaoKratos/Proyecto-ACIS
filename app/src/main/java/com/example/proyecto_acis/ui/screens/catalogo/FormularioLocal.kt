@@ -22,6 +22,7 @@ import com.example.proyecto_acis.ui.components.ErrorSeleccion
 import com.example.proyecto_acis.ui.viewmodel.catalogo.CatastroViewModel
 import kotlinx.coroutines.launch
 
+/** Captura los datos de un local y delega validación/guardado al ViewModel del catálogo. */
 @Composable
 internal fun FormularioLocal(viewModel: CatastroViewModel, onVolver: () -> Unit) {
     val estado by viewModel.estado.collectAsState()

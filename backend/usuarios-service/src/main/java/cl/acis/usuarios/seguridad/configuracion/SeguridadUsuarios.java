@@ -14,9 +14,11 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
+/** Define endpoints públicos, rutas protegidas y autorización sin sesión HTTP de servidor. */
 @Configuration
 @EnableMethodSecurity
 public class SeguridadUsuarios {
+    /** Configura permisos por ruta e instala el filtro que valida tokens bearer. */
     @Bean
     SecurityFilterChain filtrosUsuarios(HttpSecurity http, AutenticacionService sesiones, ObjectMapper json) throws Exception {
         return http.csrf(AbstractHttpConfigurer::disable)

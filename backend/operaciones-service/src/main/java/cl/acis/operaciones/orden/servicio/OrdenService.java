@@ -15,6 +15,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import java.util.*;
 import java.time.OffsetDateTime;
 
+/** Ejecuta reglas del ciclo de órdenes y aplica autorización por rol y asignación. */
 @Service
 public class OrdenService {
     private final OrdenRepository ordenes;
@@ -27,6 +28,7 @@ public class OrdenService {
         this.directorio = directorio;
     }
 
+    /** Lista solo las órdenes visibles para la identidad autenticada y pagina el resultado. */
     @Transactional(readOnly = true)
     public PaginaOrdenes listar(CuentaRemota actor, int pagina, int tamano) {
         ReglasCatalogo.pagina(pagina, tamano);
@@ -34,33 +36,39 @@ public class OrdenService {
         return new PaginaOrdenes(lista, pagina, tamano, ordenes.total(actor));
     }
 
+    /** Obtiene una orden si está dentro del ámbito de acceso de la cuenta solicitante. */
     @Transactional(readOnly = true)
     public Orden buscar(UUID id, CuentaRemota actor) {
         return ordenes.buscar(id, actor).map(orden -> visible(orden, actor))
             .orElseThrow(() -> new FalloApi(404, "ORDEN_NO_DISPONIBLE", "La orden no está disponible para tu cuenta."));
     }
 
+    /** Oculta el borrador técnico al cliente mientras la orden continúa en visita. */
     private Orden visible(Orden orden, CuentaRemota actor) {
         if (actor.rol() == Rol.CLIENTE && orden.estado() == EstadoOrden.EN_VISITA) return orden.sinBorrador();
         return orden;
     }
 
+    /** Restringe altas y cambios del catálogo a administrador o planificador. */
     private void gestor(CuentaRemota actor) {
         if (actor.rol() != Rol.ADMINISTRADOR && actor.rol() != Rol.PLANIFICADOR) throw new FalloApi(403, "ACCESO_DENEGADO", "No puedes modificar esta orden.");
     }
 
+    /** Comprueba que quien actúa sea el técnico asignado a la orden. */
     private void tecnicoOId(CuentaRemota actor, UUID tecnicoId) {
         if (actor.rol() != Rol.TECNICO || tecnicoId == null || !actor.id().equals(tecnicoId)) {
             throw new FalloApi(403, "ACCESO_DENEGADO", "Solo el técnico asignado puede realizar esta acción.");
         }
     }
 
+    /** Limita la revisión del informe al rol cliente. */
     private void clienteOId(CuentaRemota actor) {
         if (actor.rol() != Rol.CLIENTE) {
             throw new FalloApi(403, "ACCESO_DENEGADO", "Solo el cliente de la orden puede realizar esta revisión.");
         }
     }
 
+    /** Aplica control optimista de versión y bloquea cambios después del inicio de visita. */
     private void editable(Orden o, long version) {
         if (o.version() != version) throw ReglasCatalogo.conflicto();
         if (o.estado() != EstadoOrden.CREADA && o.estado() != EstadoOrden.ASIGNADA) throw new FalloApi(409, "ESTADO_INVALIDO", "La visita ya comenzó. No se permite editar, reasignar o eliminar la orden.");
@@ -73,6 +81,7 @@ public class OrdenService {
         return cuenta;
     }
 
+    /** Construye la orden con referencias vigentes de equipo, local y cliente. */
     private Orden datos(UUID id, UUID equipoId, String descripcion, OffsetDateTime fecha, TipoTrabajo tipo, Prioridad prioridad, Orden anterior, CuentaReferencia tecnico) {
         var equipo = ordenes.equipo(equipoId).orElseThrow(() -> new FalloApi(400, "EQUIPO_INVALIDO", "Selecciona un equipo disponible.", Map.of("equipoId", "Actualiza el catálogo.")));
         var cliente = clientes.bloquear(equipo.clienteId()).orElseThrow(() -> new FalloApi(409, "CLIENTE_CAMBIO", "El cliente ya no está disponible."));
@@ -89,6 +98,7 @@ public class OrdenService {
             anterior == null ? 0 : anterior.version());
     }
 
+    /** Crea una orden para un gestor y valida que el técnico seleccionado siga activo. */
     @Transactional
     public Orden crear(CrearOrdenSolicitud d, CuentaRemota actor, String token) {
         gestor(actor); var tecnico = tecnico(d.tecnicoId(), token);
@@ -97,6 +107,7 @@ public class OrdenService {
         return buscar(id, actor);
     }
 
+    /** Modifica una orden aún editable y exige la versión que vio el cliente. */
     @Transactional
     public Orden editar(UUID id, EditarOrdenSolicitud d, CuentaRemota actor) {
         gestor(actor); var anterior = buscar(id, actor); editable(anterior, d.version());
@@ -106,6 +117,7 @@ public class OrdenService {
         return buscar(id, actor);
     }
 
+    /** Asigna o reasigna la orden, verificando rol, estado y versión actual. */
     @Transactional
     public Orden asignar(UUID id, AsignacionSolicitud d, CuentaRemota actor, String token) {
         gestor(actor); var anterior = buscar(id, actor); editable(anterior, d.version());
@@ -115,6 +127,7 @@ public class OrdenService {
         return buscar(id, actor);
     }
 
+    /** Registra la aceptación o postergación solicitada por el técnico asignado. */
     @Transactional
     public Orden responderTecnico(UUID id, RespuestaTecnicoSolicitud d, CuentaRemota actor) {
         var anterior = buscar(id, actor);
@@ -138,6 +151,7 @@ public class OrdenService {
         if (!ordenes.rechazar(id, actor.id(), version)) throw ReglasCatalogo.conflicto();
     }
 
+    /** Registra la llegada del técnico y el comienzo de la visita. */
     @Transactional
     public Orden iniciarVisita(UUID id, VisitaSolicitud d, CuentaRemota actor) {
         var anterior = buscar(id, actor);
@@ -167,6 +181,7 @@ public class OrdenService {
 
     private boolean vacio(String valor) { return valor == null || valor.isBlank(); }
 
+    /** Guarda un borrador o finaliza el informe según el estado de la solicitud. */
     @Transactional
     public Orden guardarInforme(UUID id, InformeSolicitud d, CuentaRemota actor) {
         var anterior = buscar(id, actor);
@@ -185,6 +200,7 @@ public class OrdenService {
         return buscar(id, actor);
     }
 
+    /** Aprueba y cierra la orden, o la devuelve al técnico con una observación. */
     @Transactional
     public Orden revisarCliente(UUID id, RevisionClienteSolicitud d, CuentaRemota actor) {
         var anterior = buscar(id, actor);

@@ -17,10 +17,12 @@ class AcisViewModelFactory(
     private val cuenta: Cuenta? = null,
     private val alInvalidarAcceso: () -> Unit = {},
 ) : ViewModelProvider.Factory {
+    /** Devuelve una factoría asociada a la cuenta para los ViewModels remotos. */
     fun conCuenta(cuenta: Cuenta, alInvalidarAcceso: () -> Unit) =
         AcisViewModelFactory(container, cuenta, alInvalidarAcceso)
 
     @Suppress("UNCHECKED_CAST")
+    /** Construye cada ViewModel con dependencias explícitas; rechaza tipos no registrados. */
     override fun <T : ViewModel> create(modelClass: Class<T>): T = when {
         modelClass == CuentasViewModel::class.java ->
             CuentasViewModel(container.cuentas)

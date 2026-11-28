@@ -32,6 +32,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+/** Construye el panel inicial del rol con accesos, resumen de órdenes y datos del clima. */
 @Composable
 internal fun InicioPerfil(perfil: Perfil, ordenes: List<OrdenTrabajo>, viewModel: OrdenesViewModel, climaViewModel: ClimaViewModel, onRegistros: () -> Unit,
     onCrear: () -> Unit, onSeleccionar: (String) -> Unit) {

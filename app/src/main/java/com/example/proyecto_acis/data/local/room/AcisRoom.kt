@@ -12,6 +12,7 @@ import com.example.proyecto_acis.data.local.migration.SQLiteAnterior
 import com.example.proyecto_acis.data.local.room.dao.*
 import com.example.proyecto_acis.data.local.room.entity.*
 
+/** Base local Room y punto de acceso a los DAO de órdenes, catálogo y eventos. */
 @Database(entities = [ClienteEntidad::class, LocalEntidad::class, EquipoEntidad::class,
     OrdenEntidad::class, EventoEntidad::class, SyncEntidad::class], version = 9, exportSchema = true)
 abstract class AcisRoom : RoomDatabase() {
@@ -20,6 +21,7 @@ abstract class AcisRoom : RoomDatabase() {
     abstract fun registros(): RegistroDao
 
     companion object {
+        /** Abre la base, adapta versiones SQLite antiguas y registra la migración vigente. */
         fun abrir(context: Context, nombre: String): AcisRoom {
             val archivo = context.getDatabasePath(nombre)
             if (archivo.exists()) {
@@ -34,6 +36,7 @@ abstract class AcisRoom : RoomDatabase() {
                 .build()
         }
 
+        /** Inserta el catálogo de demostración únicamente al crear una base nueva. */
         private fun cargarCatalogo(db: SupportSQLiteDatabase) {
             db.execSQL("INSERT INTO clientes (id, nombre, esDemo, horasLlegada, horasResolucion) VALUES (?, ?, 1, 4, 24)",
                 arrayOf("cliente-demo-comercial", "Comercial Sur · demo"))

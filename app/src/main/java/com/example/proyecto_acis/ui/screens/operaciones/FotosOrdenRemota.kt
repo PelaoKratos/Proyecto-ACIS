@@ -25,6 +25,7 @@ import java.io.File
 
 private data class FotoPreparada(val imagen: ImageBitmap?)
 
+/** Muestra evidencias autorizadas y expone las acciones para adjuntar o retirar fotos remotas. */
 @Composable
 internal fun FotosOrdenRemota(estado: EstadoGestion, vm: GestionViewModel) {
     val orden = estado.detalle ?: return

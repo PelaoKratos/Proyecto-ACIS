@@ -21,6 +21,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
 
+/** Aplica el registro, inicio de sesión, validación y rotación de sesiones de usuario. */
 @Service
 public class AutenticacionService {
     private final UsuarioRepository usuarios;
@@ -36,6 +37,7 @@ public class AutenticacionService {
         hashComprobacion = claves.encode("acis-comprobacion-interna");
     }
 
+    /** Crea una cuenta de cliente y persiste su contraseña usando el codificador configurado. */
     @Transactional
     public UsuarioRespuesta registrar(RegistroSolicitud datos) {
         ReglasCuenta.clave(datos.clave());
@@ -48,6 +50,7 @@ public class AutenticacionService {
         return UsuarioRespuesta.desde(nuevo);
     }
 
+    /** Verifica las credenciales y crea tokens cuya representación persistida queda protegida por hash. */
     @Transactional
     public TokensRespuesta login(LoginSolicitud datos) {
         if (datos.clave().getBytes(StandardCharsets.UTF_8).length > 72) throw credencialesInvalidas();
@@ -61,6 +64,7 @@ public class AutenticacionService {
         return respuesta(usuario, sesion, acceso, renovacion, ahora);
     }
 
+    /** Resuelve un token de acceso vigente a la identidad y rol confiables del servidor. */
     @Transactional(readOnly = true)
     public Identidad autenticar(String acceso) {
         if (!tokens.formatoValido(acceso)) throw sesionInvalida();
@@ -70,6 +74,7 @@ public class AutenticacionService {
         return new Identidad(usuario.id(), sesion.id(), usuario.rol());
     }
 
+    /** Rota el token de renovación y limita la nueva sesión a la expiración original. */
     @Transactional
     public TokensRespuesta renovar(String renovacion) {
         if (!tokens.formatoValido(renovacion)) throw sesionInvalida();
@@ -86,6 +91,7 @@ public class AutenticacionService {
     }
 
     @Transactional
+    /** Revoca la sesión activa para que sus tokens dejen de autorizar solicitudes. */
     public void cerrar(UUID sesionId) { sesiones.eliminarSesion(sesionId); }
 
     private TokensRespuesta respuesta(Usuario usuario, Sesion sesion, String acceso, String renovacion, Instant ahora) {

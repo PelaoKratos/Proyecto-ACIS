@@ -17,6 +17,7 @@ import com.example.proyecto_acis.ui.state.cuenta.PantallaCuenta
 import com.example.proyecto_acis.ui.viewmodel.cuenta.CuentasViewModel
 import com.example.proyecto_acis.ui.viewmodel.AcisViewModelFactory
 
+/** Selecciona la pantalla de cuenta visible y conecta las acciones de acceso con sus ViewModels. */
 @Composable
 fun PantallasCuenta(viewModel: CuentasViewModel, fabrica: AcisViewModelFactory, onDemo: () -> Unit, modifier: Modifier = Modifier) {
     val estado by viewModel.estado.collectAsState()

@@ -43,6 +43,7 @@ import com.example.proyecto_acis.ui.viewmodel.OperacionesPantalla
 
 enum class FiltroOt { TODAS, SIN_ASIGNAR, EN_VISITA, OBSERVADAS }
 
+/** Coordina el modo local: órdenes, perfiles demo, visitas, evidencias e informes. */
 class OrdenesViewModel(
     private val repository: OrdenesRepository,
     private val sesion: SesionDemo,
@@ -460,6 +461,7 @@ class OrdenesViewModel(
     private fun puedeActuar(id: String, requerido: Perfil): Boolean =
         perfil == requerido && ordenesParaPerfil(ordenes.value, perfil).any { it.id == id }
 
+    /** Valida al técnico y la hora antes de asignar la orden desde el perfil planificador. */
     suspend fun asignar(id: String, tecnico: String = tecnicoActual, hora: String? = null): Boolean {
         if (!puedeActuar(id, Perfil.PLANIFICADOR)) return false
         val actual = ordenes.value.firstOrNull { it.id == id } ?: return false
@@ -476,6 +478,7 @@ class OrdenesViewModel(
     }
     // Acciones de la visita
     suspend fun aceptar(id: String): Boolean = puedeActuar(id, Perfil.TECNICO) && repository.aceptar(id)
+    /** Inicia una visita del perfil técnico y registra la ubicación opcional. */
     suspend fun iniciarVisita(id: String, ubicacion: String?) {
         if (!puedeActuar(id, Perfil.TECNICO)) return
         val guardado = repository.iniciarVisita(id, ubicacion)
@@ -487,6 +490,7 @@ class OrdenesViewModel(
     }
     suspend fun aprobar(id: String): Boolean = puedeActuar(id, Perfil.CLIENTE) && repository.aprobar(id)
 
+    /** Conserva el informe parcial del técnico sin enviarlo todavía a revisión. */
     suspend fun guardarBorrador(id: String, diagnostico: String, actividad: String, materiales: String) {
         if (!puedeActuar(id, Perfil.TECNICO)) return
         val guardado = repository.guardarBorrador(id, diagnostico, actividad, materiales)
@@ -495,6 +499,7 @@ class OrdenesViewModel(
         else "No se pudo guardar el borrador."
     }
 
+    /** Copia una foto al almacenamiento privado y la asocia como evidencia de la orden. */
     suspend fun importarFoto(id: String, uri: Uri, tipo: String): Boolean {
         if (!puedeActuar(id, Perfil.TECNICO)) return false
         val error = try {
@@ -539,6 +544,7 @@ class OrdenesViewModel(
         if (guardado) ordenInformeConErrores = null
     }
 
+    /** Valida y registra una observación del cliente para devolver la orden al técnico. */
     suspend fun observar(id: String, observacion: String) {
         if (!puedeActuar(id, Perfil.CLIENTE)) return
         ordenObservacionConError = id
@@ -551,6 +557,7 @@ class OrdenesViewModel(
         if (guardado) ordenObservacionConError = null
     }
 
+    /** Valida y guarda la respuesta técnica antes de que el cliente revise nuevamente. */
     suspend fun responderObservacion(id: String, respuesta: String) {
         if (!puedeActuar(id, Perfil.TECNICO)) return
         ordenRespuestaConError = id

@@ -36,6 +36,7 @@ import com.example.proyecto_acis.ui.components.EstadoBadge
 import com.example.proyecto_acis.ui.components.PrioridadBadge
 import com.example.proyecto_acis.ui.theme.EstadoColors
 
+/** Filtra y presenta las órdenes locales visibles para el perfil seleccionado. */
 @Composable
 internal fun ListaOrdenes(
     ordenes: List<OrdenTrabajo>,

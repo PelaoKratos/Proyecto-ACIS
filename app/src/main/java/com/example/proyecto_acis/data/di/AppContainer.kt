@@ -38,6 +38,7 @@ class AppContainer(application: Application) {
 
     private val cacheClientes by lazy { CacheClientesRoom(contexto) }
 
+    /** Crea el repositorio remoto del catálogo y las órdenes para la cuenta autenticada. */
     fun gestionRemota(cuenta: Cuenta): GestionRepository {
         val origen = cuentas.servidor
         val ajustes = contexto.getSharedPreferences("servidor_operaciones", Application.MODE_PRIVATE)
@@ -50,6 +51,7 @@ class AppContainer(application: Application) {
         )
     }
 
+    /** Crea el repositorio del cliente remoto, con la caché local de clientes. */
     fun clientesRemotos(cuenta: Cuenta): ClientesRepository {
         val origen = cuentas.servidor
         val ajustes = contexto.getSharedPreferences("servidor_operaciones", Application.MODE_PRIVATE)
@@ -69,6 +71,7 @@ class AppContainer(application: Application) {
     val sesion = SesionDemo()
     val preferencias: PreferenciasRepository by lazy { PreferenciasRepository.crear(contexto) }
 
+    /** Ejecuta tareas de inicialización en el ámbito de aplicación y en IO. */
     fun tareaEnSegundoPlano(bloque: suspend () -> Unit) {
         tareasAplicacion.launch { bloque() }
     }

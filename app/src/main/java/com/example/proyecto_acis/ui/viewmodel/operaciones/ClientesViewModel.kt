@@ -11,6 +11,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
+/** Expone listado y formulario de clientes remotos como estado observable para Compose. */
 class ClientesViewModel(private val repository: ClientesRepository, private val onAccesoInvalido: () -> Unit) : ViewModel() {
     private val mutable = MutableStateFlow(EstadoClientesRemotos(repository.servidor))
     val estado = mutable.asStateFlow()

@@ -2,6 +2,7 @@ package com.example.proyecto_acis.domain.rules
 
 import com.example.proyecto_acis.domain.model.EstadoOt
 
+/** Define las transiciones válidas para el flujo local de una orden de trabajo. */
 object ReglasEstadoOt {
     private val siguientes = mapOf(
         EstadoOt.CREADA to setOf(EstadoOt.ASIGNADA),
@@ -13,6 +14,7 @@ object ReglasEstadoOt {
         EstadoOt.CERRADA to emptySet(),
     )
 
+    /** Evita saltos de estado que no correspondan al ciclo de atención configurado. */
     fun permite(actual: EstadoOt, nuevo: EstadoOt): Boolean =
         actual == nuevo || nuevo in siguientes.getValue(actual)
 }

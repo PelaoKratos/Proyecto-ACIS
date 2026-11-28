@@ -44,6 +44,7 @@ import com.example.proyecto_acis.ui.viewmodel.ordenes.OrdenesViewModel
 import java.util.Calendar
 import java.util.Locale
 
+/** Permite ingresar datos de una orden y delega validación/guardado al ViewModel. */
 @Composable
 internal fun CrearOrden(
     viewModel: OrdenesViewModel,

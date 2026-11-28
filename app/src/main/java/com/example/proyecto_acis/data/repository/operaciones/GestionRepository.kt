@@ -13,6 +13,7 @@ import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody.Companion.toRequestBody
 
+/** Conecta la gestión remota con Retrofit y comprueba la sesión y el rol antes de escribir. */
 class GestionRepository(private val cuentas: CuentasRepository, private val cuenta: Cuenta, private val origen: String,
     direccion: String, private val permitirHttp: Boolean, private val guardarDireccion: (String) -> Unit = {}) {
     var servidor = direccion
@@ -21,6 +22,7 @@ class GestionRepository(private val cuentas: CuentasRepository, private val cuen
     val rol get() = cuenta.rol
     val gestor get() = cuenta.rol in listOf(RolCuenta.ADMINISTRADOR, RolCuenta.PLANIFICADOR)
     private fun api(): ServicioGestion = servicio ?: ClienteOperaciones.gestion(ClienteCuentas.direccion(servidor, permitirHttp)).also { servicio = it }
+    /** Ejecuta una petición autenticada y bloquea modificaciones para roles sin permiso de gestión. */
     private suspend fun <T> llamar(escritura: Boolean = false, accion: suspend (ServicioGestion, String) -> T): T {
         if (escritura && !gestor) throw FalloCuenta("No tienes permiso para administrar el catálogo.", estado = 403)
         return cuentas.operar(cuenta.id, origen) { accion(api(), it) }

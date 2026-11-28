@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+/** Mantiene el estado de acceso, recuperación, perfil y administración de cuentas para Compose. */
 class CuentasViewModel(private val repository: CuentasRepository) : ViewModel() {
     val modelosOperaciones = com.example.proyecto_acis.ui.viewmodel.operaciones.ModelosOperaciones()
     private val mutable = MutableStateFlow(EstadoCuentas(servidor = repository.servidor, cargando = false))
@@ -19,6 +20,7 @@ class CuentasViewModel(private val repository: CuentasRepository) : ViewModel() 
 
     init { restaurar() }
 
+    /** Centraliza carga y errores de las acciones de cuenta sin ocultar la cancelación de coroutines. */
     private fun ejecutar(accion: suspend () -> Unit) {
         if (mutable.value.cargando) return
         mutable.update { it.copy(cargando = true, error = "", mensaje = "", campos = emptyMap()) }
@@ -38,6 +40,7 @@ class CuentasViewModel(private val repository: CuentasRepository) : ViewModel() 
         }
     }
 
+    /** Valida la sesión cifrada guardada y carga el perfil autenticado al iniciar. */
     fun restaurar() {
         ejecutar { repository.restaurar()?.let { cuenta ->
             mutable.update { it.copy(cuenta = cuenta, pantalla = PantallaCuenta.INICIO) }
@@ -77,6 +80,7 @@ class CuentasViewModel(private val repository: CuentasRepository) : ViewModel() 
         }
     }
 
+    /** Valida los campos e inicia sesión mediante el repositorio remoto. */
     fun login(correo: String, clave: String) {
         if (!validar("correo" to ValidadorCuenta.correo(correo), "clave" to if (clave.isBlank()) "Ingresa tu clave." else null)) return
         ejecutar {
@@ -86,6 +90,7 @@ class CuentasViewModel(private val repository: CuentasRepository) : ViewModel() 
         }
     }
 
+    /** Comprueba los datos del formulario y solicita crear una cuenta de cliente. */
     fun registrar(nombre: String, correo: String, clave: String) {
         if (!validar("nombre" to ValidadorCuenta.nombre(nombre), "correo" to ValidadorCuenta.correo(correo),
                 "clave" to ValidadorCuenta.clave(clave))) return
@@ -95,6 +100,7 @@ class CuentasViewModel(private val repository: CuentasRepository) : ViewModel() 
         }
     }
 
+    /** Solicita el código de recuperación y refleja el resultado en el estado de pantalla. */
     fun recuperar(correo: String) {
         if (!validar("correo" to ValidadorCuenta.correo(correo))) return
         ejecutar {
@@ -104,6 +110,7 @@ class CuentasViewModel(private val repository: CuentasRepository) : ViewModel() 
         }
     }
 
+    /** Valida el código y la nueva contraseña antes de enviarlos al servidor. */
     fun restablecer(codigo: String, clave: String) {
         if (!validar("token" to ValidadorCuenta.codigo(codigo), "clave" to ValidadorCuenta.clave(clave))) return
         ejecutar {
@@ -137,6 +144,7 @@ class CuentasViewModel(private val repository: CuentasRepository) : ViewModel() 
         mutable.update { it.copy(usuarios = lista) }
     }
 
+    /** Cambia rol/estado y fuerza nuevo acceso si el cambio afecta a la cuenta actual. */
     fun permisos(cuenta: Cuenta, rol: RolCuenta, activo: Boolean) = ejecutar {
         repository.permisos(cuenta, rol, activo)
         if (cuenta.id == mutable.value.cuenta?.id) {
@@ -150,6 +158,7 @@ class CuentasViewModel(private val repository: CuentasRepository) : ViewModel() 
         }
     }
 
+    /** Limpia el acceso local y solicita al servidor revocar la sesión. */
     fun cerrar() = ejecutar {
         val remoto = repository.cerrar()
         modelosOperaciones.limpiar()

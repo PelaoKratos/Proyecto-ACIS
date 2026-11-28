@@ -12,8 +12,10 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
+/** Restringe las rutas de operaciones y conecta la verificación con usuarios-service. */
 @Configuration
 public class SeguridadOperaciones {
+    /** Desactiva sesiones de servidor y exige identidad/rol válidos para cada ruta protegida. */
     @Bean
     SecurityFilterChain filtrosOperaciones(HttpSecurity http, ConsultaSesion sesiones, ObjectMapper json) throws Exception {
         return http.csrf(AbstractHttpConfigurer::disable).formLogin(AbstractHttpConfigurer::disable)

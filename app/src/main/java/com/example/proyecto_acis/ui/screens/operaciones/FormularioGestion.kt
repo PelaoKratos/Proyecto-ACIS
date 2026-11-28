@@ -13,6 +13,7 @@ import com.example.proyecto_acis.ui.screens.cuenta.CampoCuenta
 import com.example.proyecto_acis.ui.state.operaciones.EstadoGestion
 import com.example.proyecto_acis.ui.viewmodel.operaciones.GestionViewModel
 
+/** Construye el formulario remoto de catálogo/orden y enlaza campos con el estado de gestión. */
 @Composable
 internal fun FormularioGestion(estado: EstadoGestion, vm: GestionViewModel) {
     val f = estado.formulario ?: return

@@ -14,6 +14,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.ensureActive
 
+/** Coordina el catálogo y el ciclo de órdenes remotas, exponiendo su estado observable a Compose. */
 class GestionViewModel(private val repository: GestionRepository, private val accesoInvalido: () -> Unit) : ViewModel() {
     private val mutable = MutableStateFlow(EstadoGestion(repository.servidor, repository.gestor))
     val rol get() = repository.rol
@@ -21,6 +22,7 @@ class GestionViewModel(private val repository: GestionRepository, private val ac
 
     init { if (repository.servidor.isNotBlank()) actualizar() }
 
+    /** Ejecuta una acción remota, publica carga/errores y deriva sesiones vencidas al flujo de acceso. */
     private fun ejecutar(accion: suspend () -> Unit) {
         if (mutable.value.cargando) return
         mutable.update { it.copy(cargando = true, error = "", mensaje = "", campos = emptyMap()) }
@@ -39,6 +41,7 @@ class GestionViewModel(private val repository: GestionRepository, private val ac
         }
     }
 
+    /** Obtiene la página de la sección activa y actualiza las referencias necesarias del formulario. */
     private suspend fun cargar(pagina: Int = 0) {
         when (mutable.value.seccion) {
             SeccionGestion.ORDENES -> { val p = repository.ordenes(pagina); mutable.update { it.copy(ordenes = p.contenido, pagina = p.pagina, total = p.total, tamano = p.tamano) } }
@@ -54,8 +57,10 @@ class GestionViewModel(private val repository: GestionRepository, private val ac
         }
     }
 
+    /** Recarga la sección seleccionada, conservando la página actual por defecto. */
     fun actualizar(pagina: Int = estado.value.pagina) = ejecutar { cargar(pagina) }
 
+    /** Cambia de sección solo si el rol y el estado de carga permiten acceder a ella. */
     fun seccion(seccion: SeccionGestion) {
         if (mutable.value.cargando || (!repository.gestor && seccion != SeccionGestion.ORDENES)) return
         mutable.update { EstadoGestion(repository.servidor, repository.gestor, seccion) }
@@ -125,6 +130,7 @@ class GestionViewModel(private val repository: GestionRepository, private val ac
         }
     }
 
+    /** Valida el formulario y delega el alta o modificación a la operación correspondiente. */
     fun guardar() {
         if (mutable.value.cargando) return
         val f = mutable.value.formulario ?: return
@@ -149,6 +155,7 @@ class GestionViewModel(private val repository: GestionRepository, private val ac
         val fotos = repository.evidencias(orden.id)
         mutable.update { it.copy(evidencias = fotos, fotosCargadas = true) }
     }
+    /** Importa la imagen seleccionada, limita su tamaño y la envía como evidencia autorizada. */
     fun agregarFoto(orden: OrdenRemota, context: android.content.Context, uri: android.net.Uri, archivoCamara: java.io.File? = null) = ejecutar {
         val bytes = withContext(Dispatchers.IO) {
             val archivo = try { com.example.proyecto_acis.data.local.AlmacenEvidencias(context.applicationContext)
@@ -185,11 +192,13 @@ class GestionViewModel(private val repository: GestionRepository, private val ac
         mostrarCambio(actualizada, "Llegada registrada.")
     }
 
+    /** Guarda el borrador del técnico o envía el informe para la revisión del cliente. */
     fun guardarInforme(orden: OrdenRemota, diagnostico: String, actividad: String, materiales: String, finalizar: Boolean) = ejecutar {
         val actualizada = repository.guardarInforme(orden, diagnostico, actividad, materiales, finalizar)
         mostrarCambio(actualizada, if (finalizar) "Informe enviado al cliente." else "Borrador guardado.")
     }
 
+    /** Registra la aprobación final del cliente o devuelve la orden con observaciones. */
     fun revisarCliente(orden: OrdenRemota, aprobar: Boolean, observacion: String?) = ejecutar {
         val actualizada = repository.revisarCliente(orden, aprobar, observacion)
         mostrarCambio(actualizada, if (aprobar) "Orden aprobada y cerrada." else "Observación enviada al técnico.")

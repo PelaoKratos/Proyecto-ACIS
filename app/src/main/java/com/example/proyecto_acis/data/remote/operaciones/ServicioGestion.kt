@@ -18,6 +18,7 @@ data class InformeRemoto(val diagnostico: String?, val actividad: String?, val m
 data class RevisionClienteRemota(val aprobar: Boolean, val observacion: String?, val version: Long)
 data class SubsanacionRemota(val respuesta: String, val version: Long)
 
+/** Define los endpoints HTTP de catálogo y órdenes usados por Retrofit en el servicio remoto. */
 interface ServicioGestion {
     @GET("api/v1/ordenes/{id}/evidencias") suspend fun evidencias(@Header("Authorization") token: String, @Path("id") id: String): List<ReferenciaEvidencia>
     @Streaming @GET("api/v1/ordenes/{id}/evidencias/{foto}") suspend fun foto(@Header("Authorization") token: String, @Path("id") id: String, @Path("foto") foto: String): okhttp3.ResponseBody

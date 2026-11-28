@@ -39,6 +39,7 @@ import org.json.JSONArray
 
 enum class CargaDatos { CARGANDO, LISTO, ERROR }
 
+/** Fuente local de verdad para el modo demo: coordina Room, evidencias y el historial de órdenes. */
 class OrdenesRepository(
     context: Context,
     private val database: OrdenesDb = OrdenesDb(context),
@@ -59,6 +60,7 @@ class OrdenesRepository(
     private val _carga = MutableStateFlow(CargaDatos.CARGANDO)
     val carga = _carga.asStateFlow()
 
+    /** Carga Room una sola vez, recupera datos antiguos y publica el resultado de carga. */
     suspend fun inicializar() = withContext(Dispatchers.IO) {
         mutex.withLock {
             if (_carga.value == CargaDatos.LISTO) return@withLock
@@ -75,22 +77,26 @@ class OrdenesRepository(
         }
     }
 
+    /** Serializa escrituras locales en IO para evitar actualizaciones simultáneas inconsistentes. */
     private suspend fun <T> ejecutar(operacion: () -> T): T = withContext(Dispatchers.IO) {
         mutex.withLock { operacion() }
     }
 
+    /** Valida y guarda un cliente del catálogo local. */
     suspend fun guardarCliente(datos: DatosCliente): Boolean = ejecutar {
         if (ValidadorCatastro.cliente(datos, _catastro.value) != null || !database.guardarCliente(datos)) return@ejecutar false
         recargarDatos()
         return@ejecutar true
     }
 
+    /** Valida y guarda un local vinculado al catálogo local. */
     suspend fun guardarLocal(datos: DatosLocal): Boolean = ejecutar {
         if (ValidadorCatastro.local(datos, _catastro.value).hayErrores || !database.guardarLocal(datos)) return@ejecutar false
         recargarDatos()
         return@ejecutar true
     }
 
+    /** Valida y guarda un equipo, considerando órdenes que aún lo referencian. */
     suspend fun guardarEquipo(datos: DatosEquipo): Boolean = ejecutar {
         val vinculados = _ordenes.value.mapNotNull { it.equipoId }.toSet()
         if (ValidadorEquipo.validar(datos, _catastro.value, vinculados).hayErrores) return@ejecutar false
@@ -99,6 +105,7 @@ class OrdenesRepository(
         return@ejecutar true
     }
 
+    /** Carga órdenes de ejemplo solo cuando la base local todavía está vacía. */
     suspend fun cargarDemostracion(): Boolean = ejecutar {
         if (_ordenes.value.isNotEmpty()) return@ejecutar false
         val primero = preferences.getInt("ultimoNumeroOt", 1000) + 1
@@ -110,6 +117,7 @@ class OrdenesRepository(
         return@ejecutar true
     }
 
+    /** Valida y registra una orden local junto con su primer evento de historial. */
     suspend fun crear(
         local: String,
         equipo: String,
@@ -186,6 +194,7 @@ class OrdenesRepository(
         return@ejecutar true
     }
 
+    /** Inicia la visita técnica y registra la ubicación opcional como parte del evento. */
     suspend fun iniciarVisita(id: String, ubicacion: String?): Boolean = ejecutar {
         cambiar(id, EstadoOt.ACEPTADA, TipoEvento.LLEGADA) {
             it.copy(estado = EstadoOt.EN_VISITA, checkIn = ahora(), ubicacionCheckIn = ubicacion.orEmpty())
@@ -198,6 +207,7 @@ class OrdenesRepository(
         return@ejecutar cambiar(id, actual.estado) { it.copy(ubicacionCheckIn = ubicacion) }
     }
 
+    /** Guarda el trabajo parcial del técnico sin cerrar la orden. */
     suspend fun guardarBorrador(id: String, diagnostico: String, actividad: String, materiales: String): Boolean = ejecutar {
         cambiar(id, EstadoOt.EN_VISITA) {
                 it.copy(diagnostico = diagnostico.trim(), actividad = actividad.trim(), materiales = materiales.trim())
@@ -212,6 +222,7 @@ class OrdenesRepository(
         }
     }
 
+    /** Importa una evidencia al almacenamiento privado y la vincula a la orden en Room. */
     suspend fun importarFoto(id: String, uri: Uri, tipo: String): Boolean = withContext(Dispatchers.IO) {
         mutex.withLock {
             if (_ordenes.value.none { it.id == id && it.estado == EstadoOt.EN_VISITA }) return@withLock false
@@ -243,6 +254,7 @@ class OrdenesRepository(
         return@ejecutar guardado
     }
 
+    /** Completa el informe técnico y pasa la orden a revisión del cliente. */
     suspend fun enviarInforme(id: String, diagnostico: String, actividad: String, materiales: String): Boolean = ejecutar {
         if (diagnostico.isBlank() || actividad.isBlank()) return@ejecutar false
         return@ejecutar cambiar(id, EstadoOt.EN_VISITA, TipoEvento.INFORME) {
@@ -270,12 +282,14 @@ class OrdenesRepository(
         }
     }
 
+    /** Registra conformidad del cliente y cierra una orden pendiente de revisión. */
     suspend fun aprobar(id: String): Boolean = ejecutar {
         cambiar(id, EstadoOt.PENDIENTE_CONFORMIDAD, TipoEvento.CONFORMIDAD) {
             it.copy(estado = EstadoOt.CERRADA, fechaConformidad = ahora())
         }
     }
 
+    /** Aplica cambios solo si el estado esperado coincide y la transición está permitida. */
     private fun cambiar(id: String, estadoRequerido: EstadoOt, tipoEvento: TipoEvento? = null, cambio: (OrdenTrabajo) -> OrdenTrabajo): Boolean {
         val actual = _ordenes.value.firstOrNull { it.id == id && it.estado == estadoRequerido } ?: return false
         val nueva = cambio(actual).copy(ultimaActualizacion = siguienteMarca())

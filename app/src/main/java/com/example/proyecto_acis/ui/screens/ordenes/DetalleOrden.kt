@@ -80,6 +80,7 @@ import java.util.UUID
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
+/** Muestra el estado de una orden local y las acciones disponibles para su perfil actual. */
 @Composable
 internal fun DetalleOrden(
     orden: OrdenTrabajo,

@@ -13,11 +13,13 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 import java.util.List;
 
+/** Consulta la sesión en usuarios-service y establece el principal autenticado para la API. */
 public class FiltroSesionRemota extends OncePerRequestFilter {
     private final ConsultaSesion sesiones;
     private final ObjectMapper json;
     public FiltroSesionRemota(ConsultaSesion sesiones, ObjectMapper json) { this.sesiones = sesiones; this.json = json; }
 
+    /** Rechaza tokens mal formados y asigna al contexto el usuario y rol verificados. */
     @Override
     protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res, FilterChain cadena) throws ServletException, IOException {
         String cabecera = req.getHeader("Authorization");

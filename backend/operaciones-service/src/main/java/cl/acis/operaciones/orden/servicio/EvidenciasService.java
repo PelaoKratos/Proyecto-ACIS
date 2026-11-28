@@ -13,6 +13,7 @@ import javax.imageio.ImageIO;
 import java.io.*;
 import java.util.*;
 
+/** Valida permisos y versiones al guardar, consultar o retirar fotografías de una orden. */
 @Service
 public class EvidenciasService {
     public static final int LIMITE_BYTES = 3 * 1024 * 1024;
@@ -30,6 +31,7 @@ public class EvidenciasService {
         return orden;
     }
 
+    /** Lista referencias de fotos sin exponer su contenido binario. */
     @Transactional(readOnly = true)
     public List<Referencia> listar(UUID ordenId, CuentaRemota actor) {
         consultar(ordenId, actor);
@@ -37,6 +39,7 @@ public class EvidenciasService {
             (rs, n) -> new Referencia(rs.getObject("id", UUID.class), rs.getString("tipo_contenido")), ordenId);
     }
 
+    /** Descarga una foto solo si el usuario puede consultar la orden asociada. */
     @Transactional(readOnly = true)
     public Imagen descargar(UUID ordenId, UUID fotoId, CuentaRemota actor) {
         consultar(ordenId, actor);
@@ -45,6 +48,7 @@ public class EvidenciasService {
             .orElseThrow(() -> new FalloApi(404, "EVIDENCIA_NO_DISPONIBLE", "La fotografía no está disponible."));
     }
 
+    /** Exige al técnico asignado y bloquea la versión de la orden antes de cambiar sus fotos. */
     private void modificar(UUID ordenId, long version, CuentaRemota actor) {
         ReglasCatalogo.version(version);
         var orden = ordenes.buscar(ordenId, actor);
@@ -55,6 +59,7 @@ public class EvidenciasService {
             throw ReglasCatalogo.conflicto();
     }
 
+    /** Rechaza archivos vacíos, grandes, con tipo falso o dimensiones fuera del límite. */
     private void validar(byte[] datos, String tipo) {
         if (datos.length == 0 || datos.length > LIMITE_BYTES)
             throw new FalloApi(413, "FOTO_DEMASIADO_GRANDE", "Selecciona una fotografía de hasta 3 MB.");
@@ -78,6 +83,7 @@ public class EvidenciasService {
         }
     }
 
+    /** Valida y guarda una evidencia binaria si la orden permite cambios del técnico. */
     @Transactional
     public Orden agregar(UUID ordenId, long version, byte[] datos, String tipo, CuentaRemota actor) {
         modificar(ordenId, version, actor);
@@ -90,6 +96,7 @@ public class EvidenciasService {
         return ordenes.buscar(ordenId, actor);
     }
 
+    /** Retira la foto solicitada, preservando la transacción y el control de versión. */
     @Transactional
     public Orden eliminar(UUID ordenId, UUID fotoId, long version, CuentaRemota actor) {
         modificar(ordenId, version, actor);

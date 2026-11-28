@@ -54,6 +54,7 @@ private object RutasAcis {
     fun detalle(id: String) = "detalle/$id"
 }
 
+/** Controla navegación, restauración del modo local y rutas visibles según el flujo activo. */
 @Composable
 fun AcisApp(viewModel: OrdenesViewModel, catastroViewModel: CatastroViewModel, climaViewModel: ClimaViewModel, modifier: Modifier = Modifier) {
     val carga by viewModel.carga.collectAsState()

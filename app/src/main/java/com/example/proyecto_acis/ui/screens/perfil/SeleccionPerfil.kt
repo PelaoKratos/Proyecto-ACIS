@@ -16,6 +16,7 @@ import androidx.navigation.compose.*
 import com.example.proyecto_acis.R
 import com.example.proyecto_acis.domain.model.Perfil
 
+/** Permite elegir el rol de demostración local que controlará las acciones disponibles. */
 @Composable
 internal fun SeleccionPerfil(onSeleccionar: (Perfil) -> Unit) {
     val colores = MaterialTheme.colorScheme

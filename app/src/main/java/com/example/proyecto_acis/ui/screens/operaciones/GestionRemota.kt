@@ -18,6 +18,7 @@ import com.example.proyecto_acis.ui.screens.cuenta.*
 import com.example.proyecto_acis.domain.validation.FechaRemota
 import androidx.compose.ui.text.input.KeyboardType
 
+/** Crea el ViewModel asociado a la cuenta y lo conserva mientras permanece en gestión remota. */
 @Composable
 internal fun GestionCuenta(cuenta: Cuenta, fabrica: AcisViewModelFactory, origen: String, modelos: ModelosOperaciones, accesoInvalido: () -> Unit,
     onOcupado: (Boolean) -> Unit, onVolver: ((() -> Unit)?) -> Unit, onClientes: () -> Unit) {
@@ -35,6 +36,7 @@ internal fun GestionCuenta(cuenta: Cuenta, fabrica: AcisViewModelFactory, origen
 
 private data class BorrarGestion(val id: String, val version: Long, val nombre: String)
 
+/** Presenta órdenes, clientes y catálogo remoto según el rol autorizado de la cuenta. */
 @Composable
 internal fun GestionRemota(vm: GestionViewModel, onClientes: () -> Unit = {}) {
     val estado by vm.estado.collectAsState()

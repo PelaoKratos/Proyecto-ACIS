@@ -15,6 +15,7 @@ import com.example.proyecto_acis.ui.viewmodel.AcisViewModelFactory
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.activity.compose.BackHandler
 
+/** Mantiene el ViewModel de clientes asociado a la sesión y al origen de datos actual. */
 @Composable
 internal fun ClientesCuenta(cuenta: Cuenta, fabrica: AcisViewModelFactory, origen: String,
     modelos: com.example.proyecto_acis.ui.viewmodel.operaciones.ModelosOperaciones,
@@ -29,6 +30,7 @@ internal fun ClientesCuenta(cuenta: Cuenta, fabrica: AcisViewModelFactory, orige
     ClientesRemotos(vm)
 }
 
+/** Muestra y administra los clientes almacenados en el backend para los roles autorizados. */
 @Composable
 internal fun ClientesRemotos(vm: ClientesViewModel) {
     val estado by vm.estado.collectAsState()

@@ -10,6 +10,7 @@ import com.example.proyecto_acis.BuildConfig
 import com.example.proyecto_acis.ui.state.cuenta.*
 import com.example.proyecto_acis.ui.viewmodel.cuenta.CuentasViewModel
 
+/** Muestra registro, inicio de sesión y recuperación según el estado de navegación de cuenta. */
 @Composable
 internal fun AccesoCuenta(estado: EstadoCuentas, vm: CuentasViewModel, onDemo: () -> Unit) {
     var nombre by remember { mutableStateOf("") }

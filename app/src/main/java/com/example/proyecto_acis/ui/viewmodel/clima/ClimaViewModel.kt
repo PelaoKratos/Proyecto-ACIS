@@ -13,6 +13,7 @@ import kotlinx.coroutines.launch
 
 data class EstadoClima(val cargando: Boolean = false, val resultado: ResultadoClima? = null)
 
+/** Mantiene el estado por solicitud meteorológica y evita consultas repetidas dentro de la vigencia. */
 class ClimaViewModel(private val repository: ClimaRepository) : ViewModel() {
     private val _estados = MutableStateFlow<Map<SolicitudClima, EstadoClima>>(emptyMap())
     val estados = _estados.asStateFlow()
